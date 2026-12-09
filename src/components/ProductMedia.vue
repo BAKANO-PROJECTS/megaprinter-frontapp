@@ -20,7 +20,7 @@ const label = computed(() => props.product.name.split(' ')[0]?.toUpperCase() || 
       decoding="async"
     />
     <div v-else class="placeholder" aria-hidden="true">
-      <i :class="icon"></i>
+      <i :class="icon" aria-hidden="true"></i>
       <span>{{ label }}</span>
     </div>
   </div>
