@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import AppSelect, { type SelectOption } from '@/components/ui/AppSelect.vue'
 import TicketTag from '@/components/admin/tickets/TicketTag.vue'
+import { tagLook } from '@/components/admin/tickets/ticketSmart'
 import type { TypeFilter } from '@/composables/useTicketFilters'
 
 /** Barra de filtros del tablero: búsqueda, tipo, equipo, etiqueta y cómo va lo filtrado. */
@@ -33,6 +35,18 @@ const shownTags = computed(() => {
   const picked = props.tagOptions.find((tag) => tag.value === tagFilter.value)
   return picked && !list.includes(picked) ? [...list, picked] : list
 })
+
+// Buscador con TODAS las etiquetas: encontrar una entre muchas sin abrir "Ver todas".
+const tagSelectOptions = computed<SelectOption[]>(() => [
+  { value: '', label: 'Todas las etiquetas', icon: 'fa-solid fa-tags' },
+  ...props.tagOptions.map((tag) => ({
+    value: tag.value,
+    label: tag.value,
+    icon: tagLook(tag.value).icon,
+    description: `${tag.count} ticket${tag.count === 1 ? '' : 's'}`,
+  })),
+])
+const pickTag = (value: string | number | null) => (tagFilter.value = value ? String(value) : '')
 
 const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
   { value: 'todos', label: 'Todo' },
@@ -80,6 +94,18 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
     </div>
 
     <div class="row tag-row" role="group" aria-label="Etiqueta">
+      <div class="tag-select">
+        <AppSelect
+          :model-value="tagFilter"
+          :options="tagSelectOptions"
+          size="sm"
+          icon="fa-solid fa-tag"
+          searchable
+          search-placeholder="Buscar etiqueta…"
+          aria-label="Filtrar por etiqueta"
+          @update:model-value="pickTag"
+        />
+      </div>
       <button
         v-for="tag in shownTags"
         :key="tag.value"
@@ -106,7 +132,8 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
 
 <style scoped lang="scss">
 .filters {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: $space-3;
 }
 
@@ -135,6 +162,11 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
 
 .tag-row {
   gap: $space-2;
+}
+
+.tag-select {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 // Las etiquetas de color son el filtro: la elegida se marca y las demás se apagan.
@@ -182,6 +214,7 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
 
 .more,
 .clear {
+  min-height: 44px;
   border: 0;
   background: none;
   color: $brand-600;
@@ -189,5 +222,11 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
   font-weight: 600;
   cursor: pointer;
   @include focus-ring($brand-300);
+}
+
+@include from($bp-md) {
+  .tag-select {
+    flex: 0 1 260px;
+  }
 }
 </style>
