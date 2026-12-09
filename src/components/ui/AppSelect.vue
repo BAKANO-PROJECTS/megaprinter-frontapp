@@ -109,7 +109,7 @@ watch(open, async (isOpen) => {
       @click="toggle"
       @keydown="onTriggerKeydown"
     >
-      <i v-if="icon" class="lead-icon" :class="icon" aria-hidden="true"></i>
+      <i v-if="icon && !selected?.icon" class="lead-icon" :class="icon" aria-hidden="true"></i>
       <span class="value" :class="{ placeholder: !selected }">
         <i v-if="selected?.icon" :class="selected.icon" aria-hidden="true"></i>
         {{ selected?.label ?? placeholder }}
