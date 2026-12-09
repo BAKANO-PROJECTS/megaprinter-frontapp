@@ -70,8 +70,8 @@ onMounted(() => auth.loadUser())
 
 .menu-button {
   display: flex;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   border-radius: $radius-sm;
@@ -86,7 +86,7 @@ onMounted(() => auth.loadUser())
   min-width: 0;
   margin-left: auto;
   // Deja sitio a la campana de alertas (fija arriba a la derecha).
-  margin-right: 44px;
+  margin-right: 48px;
   text-transform: uppercase;
   letter-spacing: $tracking-eyebrow;
 }
