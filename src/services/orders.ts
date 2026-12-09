@@ -84,6 +84,10 @@ export interface OrderResponse {
   orderId: string
   orderNumber?: string
   paymentToken?: string
+  /** Total que calcula el backend (con tarjeta incluye el 8%). */
+  totalAmount?: number
+  subtotalAmount?: number
+  cardSurcharge?: number
   whatsappLink: string
 }
 

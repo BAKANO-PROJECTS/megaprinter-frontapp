@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useCartStore } from '@/stores/cart'
+import { CARD_SURCHARGE_LABEL, cardTotal } from '@/config/payments'
+
 export interface CustomerDetails {
   name: string
   email: string
@@ -10,6 +13,7 @@ withDefaults(defineProps<{ loading: boolean; error: string; transferEnabled?: bo
 const emit = defineEmits<{ pay: []; whatsapp: []; transfer: [] }>()
 
 const form = defineModel<CustomerDetails>({ required: true })
+const cartStore = useCartStore()
 </script>
 
 <template>
@@ -59,11 +63,11 @@ const form = defineModel<CustomerDetails>({ required: true })
     <div class="actions">
       <button class="pay-action" type="submit" :disabled="loading">
         <i :class="loading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-lock'" aria-hidden="true"></i>
-        {{ loading ? 'Preparando pago…' : 'Continuar al pago seguro' }}
+        {{ loading ? 'Preparando pago…' : `Pagar con tarjeta $${cardTotal(cartStore.totalAmount).toFixed(2)} (+${CARD_SURCHARGE_LABEL})` }}
       </button>
 
       <button v-if="transferEnabled" class="transfer-action" type="button" :disabled="loading" @click="emit('transfer')">
-        <i class="fa-solid fa-building-columns" aria-hidden="true"></i> Pagar por transferencia
+        <i class="fa-solid fa-building-columns" aria-hidden="true"></i> Pagar por transferencia ${{ cartStore.totalAmount.toFixed(2) }}
       </button>
 
       <span class="divider"><span>o</span></span>
@@ -75,7 +79,8 @@ const form = defineModel<CustomerDetails>({ required: true })
 
     <p class="helper">
       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-      Por WhatsApp un asesor confirma stock, forma de pago y entrega contigo.
+      Los precios son en efectivo o transferencia; con tarjeta se suma el {{ CARD_SURCHARGE_LABEL }}. Por WhatsApp un asesor confirma
+      stock, forma de pago y entrega contigo.
     </p>
   </form>
 </template>

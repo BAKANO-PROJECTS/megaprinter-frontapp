@@ -9,6 +9,7 @@ import CheckoutSteps from '@/components/checkout/CheckoutSteps.vue'
 import PayphoneStage from '@/components/checkout/PayphoneStage.vue'
 import { createOrder, getPayphoneConfig, getTransferConfig, type OrderPayload, type OrderSource } from '@/services/orders'
 import { errorMessage } from '@/services/http'
+import { cardTotal } from '@/config/payments'
 
 declare const PPaymentButtonBox: new (config: Record<string, unknown>) => {
   render: (containerId: string) => void
@@ -118,14 +119,15 @@ const startPayphone = async () => {
     const config = await getPayphoneConfig()
 
     const clientTransactionId = `MEGA-${Date.now()}`
-    await createOrder(buildOrder('payphone', clientTransactionId))
+    // El backend suma el 8% de la tarjeta: se cobra SU total, el mismo que valida al confirmar.
+    const order = await createOrder(buildOrder('payphone', clientTransactionId))
 
     showPaymentBox.value = true
     boxReady.value = false
     await nextTick()
     document.querySelector('#pp-button')?.replaceChildren()
 
-    const amountInCents = Math.round(cartStore.totalAmount * 100)
+    const amountInCents = Math.round((order.totalAmount ?? cardTotal(cartStore.totalAmount)) * 100)
 
     new PPaymentButtonBox({
       token: config.token,
@@ -260,146 +262,4 @@ const completeByWhatsApp = async () => {
   </transition>
 </template>
 
-<style scoped lang="scss">
-.modal-layer {
-  position: fixed;
-  inset: 0;
-  z-index: $z-modal;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba($key-900, 0.6);
-  backdrop-filter: blur(8px);
-}
-
-.payment-modal {
-  display: flex;
-  width: 100%;
-  max-height: 92vh;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid $border-subtle;
-  border-radius: $radius-xl $radius-xl 0 0;
-  background: $surface-card;
-  color: $text-strong;
-  box-shadow: $shadow-lg;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-4;
-  padding: $space-4 $space-5;
-  background: $key-900;
-  color: $text-on-dark;
-
-  h2 {
-    margin-top: 2px;
-    font-size: $text-heading;
-  }
-}
-
-.eyebrow {
-  @include eyebrow($brand-300);
-}
-
-.close {
-  display: flex;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid $border-on-dark;
-  border-radius: $radius-pill;
-  background: transparent;
-  color: $text-on-dark;
-  cursor: pointer;
-  transition: background $duration-base $ease-out;
-  @include focus-ring($brand-300);
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-}
-
-.steps-bar {
-  padding: $space-3 $space-5;
-  border-bottom: 1px solid $border-subtle;
-  background: $surface-page;
-}
-
-.modal-body {
-  @include scroll-area;
-  @include stack($space-4);
-  flex: 1;
-  padding: $space-4 $space-5 $space-6;
-}
-
-.step-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.payment-modal-enter-active,
-.payment-modal-leave-active {
-  transition: opacity $duration-base $ease-out;
-
-  .payment-modal {
-    transition: transform $duration-slow $ease-out;
-  }
-}
-
-.payment-modal-enter-from,
-.payment-modal-leave-to {
-  opacity: 0;
-
-  .payment-modal {
-    transform: translateY(100%);
-  }
-}
-
-@include from($bp-sm) {
-  .modal-layer {
-    align-items: center;
-    padding: $space-5;
-  }
-
-  .payment-modal {
-    max-width: 960px;
-    border-radius: $radius-lg;
-  }
-
-  .payment-modal-enter-from,
-  .payment-modal-leave-to .payment-modal {
-    transform: translateY(16px) scale(0.985);
-  }
-}
-
-@include from($bp-md) {
-  .modal-body {
-    flex-direction: row;
-    align-items: stretch;
-    gap: $space-6;
-    padding: $space-6;
-  }
-
-  .summary-column {
-    display: flex;
-    width: 320px;
-    flex: 0 0 320px;
-    flex-direction: column;
-  }
-
-  .step-column {
-    flex: 1;
-    min-width: 0;
-    justify-content: center;
-  }
-
-  .steps-bar {
-    padding: $space-3 $space-6;
-  }
-}
-</style>
+<style scoped lang="scss" src="./PaymentModal.scss"></style>
