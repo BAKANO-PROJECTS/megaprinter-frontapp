@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-import { DEVICE_ICON } from '@/services/tickets'
+import TicketTag from '@/components/admin/tickets/TicketTag.vue'
 import type { TypeFilter } from '@/composables/useTicketFilters'
 
 /** Barra de filtros del tablero: búsqueda, tipo, equipo, etiqueta y cómo va lo filtrado. */
@@ -56,18 +56,32 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
     <div class="row">
       <div class="pills" role="group" aria-label="Equipo">
         <button type="button" :class="{ active: !deviceFilter }" :aria-pressed="!deviceFilter" @click="deviceFilter = ''">Todos los equipos</button>
-        <button v-for="device in deviceOptions" :key="device.value" type="button" :class="{ active: deviceFilter === device.value }" :aria-pressed="deviceFilter === device.value" @click="deviceFilter = deviceFilter === device.value ? '' : device.value">
-          <i :class="DEVICE_ICON[device.value] ?? 'fa-solid fa-circle-question'" aria-hidden="true"></i> {{ device.label }} <strong>{{ device.count }}</strong>
+        <button
+          v-for="device in deviceOptions"
+          :key="device.value"
+          type="button"
+          class="tag-button"
+          :class="{ active: deviceFilter === device.value, dim: deviceFilter && deviceFilter !== device.value }"
+          :aria-pressed="deviceFilter === device.value"
+          @click="deviceFilter = deviceFilter === device.value ? '' : device.value"
+        >
+          <TicketTag :tag-key="device.value" :label="device.label" :count="device.count" />
         </button>
       </div>
-      <label class="tag-select">
-        <i class="fa-solid fa-tag" aria-hidden="true"></i>
-        <span class="visually-hidden">Etiqueta</span>
-        <select v-model="tagFilter">
-          <option value="">Todas las etiquetas</option>
-          <option v-for="tag in tagOptions" :key="tag.value" :value="tag.value">{{ tag.value }} ({{ tag.count }})</option>
-        </select>
-      </label>
+    </div>
+
+    <div class="row tag-row" role="group" aria-label="Etiqueta">
+      <button
+        v-for="tag in tagOptions"
+        :key="tag.value"
+        type="button"
+        class="tag-button"
+        :class="{ active: tagFilter === tag.value, dim: tagFilter && tagFilter !== tag.value }"
+        :aria-pressed="tagFilter === tag.value"
+        @click="tagFilter = tagFilter === tag.value ? '' : tag.value"
+      >
+        <TicketTag :tag-key="tag.value" :label="tag.value" :count="tag.count" />
+      </button>
     </div>
 
     <p class="pulse" aria-live="polite">
@@ -107,18 +121,31 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
   }
 }
 
-.tag-select {
-  @include admin-search;
-  flex: 0 1 300px;
+.tag-row {
+  gap: $space-2;
+}
 
-  select {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    outline: none;
+// Las etiquetas de color son el filtro: la elegida se marca y las demás se apagan.
+.tag-button {
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+  @include focus-ring($brand-300);
+
+  &.active {
+    border-color: currentColor;
+    color: $text-strong;
+  }
+
+  &.dim {
+    opacity: 0.45;
+  }
+
+  &:hover {
+    opacity: 1;
   }
 }
 

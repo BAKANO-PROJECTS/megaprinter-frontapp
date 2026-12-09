@@ -75,3 +75,34 @@ export function matchesQuery(text: string, query: string): boolean {
   const words = normalize(query).split(' ').filter((word) => word && !STOPWORDS.has(word))
   return words.every((word) => text.includes(word))
 }
+
+/** Color e ícono de cada etiqueta: el mismo en la tarjeta y en el filtro para relacionarlos. */
+export interface TagLook { tone: string; icon: string }
+
+const TAG_LOOKS: Record<string, TagLook> = {
+  laptop: { tone: 'blue', icon: 'fa-solid fa-laptop' },
+  impresora: { tone: 'violet', icon: 'fa-solid fa-print' },
+  pc: { tone: 'teal', icon: 'fa-solid fa-desktop' },
+  monitor: { tone: 'slate', icon: 'fa-solid fa-tv' },
+  otro: { tone: 'slate', icon: 'fa-solid fa-circle-question' },
+  'Mantenimiento y limpieza': { tone: 'green', icon: 'fa-solid fa-broom' },
+  Pantalla: { tone: 'sky', icon: 'fa-solid fa-display' },
+  'No enciende': { tone: 'red', icon: 'fa-solid fa-power-off' },
+  'Batería o carga': { tone: 'amber', icon: 'fa-solid fa-battery-quarter' },
+  Teclado: { tone: 'indigo', icon: 'fa-solid fa-keyboard' },
+  'Formateo y Windows': { tone: 'cyan', icon: 'fa-brands fa-windows' },
+  'SSD o RAM': { tone: 'pink', icon: 'fa-solid fa-memory' },
+  'Cabezal o impresión': { tone: 'violet', icon: 'fa-solid fa-droplet' },
+  Repuestos: { tone: 'orange', icon: 'fa-solid fa-gears' },
+  'Cotización de repuestos': { tone: 'orange', icon: 'fa-solid fa-file-invoice-dollar' },
+  'Sin asignar': { tone: 'slate', icon: 'fa-solid fa-user' },
+}
+
+export const tagLook = (key: string): TagLook => TAG_LOOKS[key] ?? { tone: 'slate', icon: 'fa-solid fa-tag' }
+
+/** Lo que se pinta en la tarjeta: equipo primero y luego el tipo de servicio (sin "Sin asignar", ya va abajo). */
+export function cardTags(ticket: ServiceTicket): Array<{ key: string; label: string }> {
+  const device = inferDevice(ticket)
+  const tags = ticketTags(ticket).filter((tag) => tag !== 'Sin asignar').map((tag) => ({ key: tag, label: tag }))
+  return [{ key: device, label: deviceLabel(device) }, ...tags]
+}

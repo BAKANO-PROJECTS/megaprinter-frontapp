@@ -7,7 +7,8 @@ export const CLOSED_STATUSES: TicketStatus[] = ['entregado', 'cancelado']
 export const deviceName = (key: string) => DEVICE_LABEL[key] ?? key
 
 export const headline = (ticket: ServiceTicket) =>
-  ticket.summary?.wants || `${ticket.type === 'servicio_tecnico' && ticket.device ? `${deviceName(ticket.device)} · ` : ''}${ticket.issue}`
+  // El equipo ya va como etiqueta de color en la tarjeta.
+  ticket.summary?.wants || ticket.issue
 
 export const waitingFor = (iso: string) => {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
