@@ -8,6 +8,8 @@ import { TICKET_STATUSES, listAssignees, type ServiceTicket, type TicketAssignee
 import { useAuthStore } from '@/stores/auth'
 import { useAdminEntrance } from '@/composables/useAdminEntrance'
 import { useTicketsBoard } from '@/composables/useTicketsBoard'
+import { useTicketFilters } from '@/composables/useTicketFilters'
+import TicketFilters from '@/components/admin/tickets/TicketFilters.vue'
 
 /**
  * Tickets de servicio técnico y suministros que crea Mila por WhatsApp, en un
@@ -19,10 +21,7 @@ const route = useRoute()
 const auth = useAuthStore()
 const { tickets, loading, notice, draggingId, dropTarget, justMoved, flash, replace, load, startDrag, endDrag, dropOn } = useTicketsBoard()
 
-const search = ref('')
 const showClosed = ref(false)
-const mineOnly = ref(false)
-const typeFilter = ref<'todos' | 'servicio_tecnico' | 'suministros'>('todos')
 const selectedId = ref<string | null>(null)
 const assignees = ref<TicketAssignee[]>([])
 
@@ -31,16 +30,12 @@ const isMine = (ticket: ServiceTicket) => Boolean(auth.user?.id) && ticket.assig
 
 const columns = computed(() => TICKET_STATUSES.filter((meta) => showClosed.value || !CLOSED_STATUSES.includes(meta.value)))
 
-const visible = computed(() => {
-  const query = search.value.trim().toLowerCase()
-  return tickets.value.filter((ticket) => {
-    if (typeFilter.value !== 'todos' && ticket.type !== typeFilter.value) return false
-    if (mineOnly.value && !isMine(ticket)) return false
-    if (!query) return true
-    const text = [ticket.ticketNumber, ticket.customerName, ticket.customerPhone, ticket.issue, ...(ticket.tags ?? []), ticket.device, ticket.assignedTo, ticket.summary?.text, ticket.summary?.wants]
-    return text.join(' ').toLowerCase().includes(query)
-  })
-})
+// Filtro inteligente: equipo deducido, etiquetas y búsqueda por palabras (9-dic-2026).
+const { search, mineOnly, typeFilter, deviceFilter, tagFilter, deviceOptions, tagOptions, visible, statusBreakdown, active, clear } = useTicketFilters(tickets, isMine)
+
+// "Cómo va" cuenta lo que se ve: sin entregados ni cancelados salvo que se muestren.
+const pulse = computed(() => statusBreakdown.value.filter((item) => showClosed.value || !CLOSED_STATUSES.includes(item.value)))
+const shown = computed(() => pulse.value.reduce((sum, item) => sum + item.count, 0))
 
 // Lo más reciente arriba; la tarjeta recién movida va primero para que se vea dónde quedó.
 const byStatus = computed(() => {
@@ -100,28 +95,22 @@ onMounted(async () => {
       <div v-for="kpi in kpis" :key="kpi.label" class="kpi" :class="{ warn: kpi.warn }"><strong>{{ kpi.value }}</strong><span>{{ kpi.label }}</span></div>
     </section>
 
-    <section class="filters" data-admin-reveal aria-label="Filtrar tickets">
-      <label class="search">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <span class="visually-hidden">Buscar ticket</span>
-        <input v-model="search" type="search" placeholder="ST-, cliente, teléfono, problema o técnico" />
-      </label>
-      <div class="types" role="group" aria-label="Tipo">
-        <button type="button" :class="{ active: mineOnly }" :aria-pressed="mineOnly" @click="mineOnly = !mineOnly">
-          <i class="fa-solid fa-user-check" aria-hidden="true"></i> Mis tickets <strong>{{ mineCount }}</strong>
-        </button>
-        <button type="button" :class="{ active: typeFilter === 'todos' }" :aria-pressed="typeFilter === 'todos'" @click="typeFilter = 'todos'">Todo</button>
-        <button type="button" :class="{ active: typeFilter === 'servicio_tecnico' }" :aria-pressed="typeFilter === 'servicio_tecnico'" @click="typeFilter = 'servicio_tecnico'">
-          <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Servicio
-        </button>
-        <button type="button" :class="{ active: typeFilter === 'suministros' }" :aria-pressed="typeFilter === 'suministros'" @click="typeFilter = 'suministros'">
-          <i class="fa-solid fa-box-open" aria-hidden="true"></i> Suministros
-        </button>
-        <button type="button" :class="{ active: showClosed }" :aria-pressed="showClosed" @click="showClosed = !showClosed">
-          <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Entregados y cancelados <strong>{{ closedCount }}</strong>
-        </button>
-      </div>
-    </section>
+    <TicketFilters
+      v-model:search="search"
+      v-model:mine-only="mineOnly"
+      v-model:show-closed="showClosed"
+      v-model:type-filter="typeFilter"
+      v-model:device-filter="deviceFilter"
+      v-model:tag-filter="tagFilter"
+      :device-options="deviceOptions"
+      :tag-options="tagOptions"
+      :breakdown="pulse"
+      :shown="shown"
+      :mine-count="mineCount"
+      :closed-count="closedCount"
+      :active="active"
+      @clear="clear"
+    />
 
     <p v-if="loading && !tickets.length" class="state" data-admin-reveal><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Cargando tickets…</p>
     <section v-else class="board" data-admin-reveal aria-label="Tablero de tickets">
@@ -213,29 +202,6 @@ onMounted(async () => {
     strong {
       color: $yellow-deep;
     }
-  }
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-3;
-}
-
-.search {
-  @include admin-search;
-  flex: 1 1 280px;
-  max-width: 460px;
-}
-
-.types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-2;
-
-  button {
-    @include admin-pill;
   }
 }
 
