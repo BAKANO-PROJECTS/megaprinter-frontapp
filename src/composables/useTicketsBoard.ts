@@ -16,6 +16,8 @@ export const useTicketsBoard = (onMoved?: (ticket: ServiceTicket) => void) => {
   const dialog = useDialogStore()
   const tickets = ref<ServiceTicket[]>([])
   const loading = ref(true)
+  /** Mensaje del API si la última carga visible falló (sin datos se muestra en el tablero). */
+  const error = ref('')
   const notice = ref('')
   const draggingId = ref<string | null>(null)
   const dropTarget = ref<TicketStatus | null>(null)
@@ -46,8 +48,13 @@ export const useTicketsBoard = (onMoved?: (ticket: ServiceTicket) => void) => {
       // Un cambio local llegó mientras esta lista venía en camino: está vieja.
       if (startedAt !== version) return
       tickets.value = list.map((ticket) => (pending.has(ticket._id) ? { ...ticket, status: pending.get(ticket._id)! } : ticket))
+      error.value = ''
     } catch (caught) {
-      if (!quiet) await dialog.notify({ title: 'No pudimos cargar los tickets', message: errorMessage(caught, 'Intenta de nuevo.'), tone: 'danger' })
+      if (quiet) return
+      const message = errorMessage(caught, 'Intenta de nuevo.')
+      // Sin tickets en pantalla el error se muestra en el tablero; con datos, como aviso.
+      if (!tickets.value.length) error.value = message
+      else await dialog.notify({ title: 'No pudimos cargar los tickets', message, tone: 'danger' })
     } finally {
       loading.value = false
     }
@@ -99,5 +106,5 @@ export const useTicketsBoard = (onMoved?: (ticket: ServiceTicket) => void) => {
     clearTimeout(noticeTimer)
   })
 
-  return { tickets, loading, notice, draggingId, dropTarget, justMoved, flash, replace, load, moveTo, startDrag, endDrag, dropOn }
+  return { tickets, loading, error, notice, draggingId, dropTarget, justMoved, flash, replace, load, moveTo, startDrag, endDrag, dropOn }
 }
