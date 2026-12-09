@@ -103,7 +103,7 @@ const toggleMine = () => {
     </label>
     <div v-if="auth.isAdmin" class="field">
       <span>Asignar a</span>
-      <AppSelect v-model="assignedToId" :options="assigneeOptions" size="sm" icon="fa-solid fa-user" aria-label="Asignar a" />
+      <AppSelect v-model="assignedToId" :options="assigneeOptions" size="sm" icon="fa-solid fa-user" searchable search-placeholder="Buscar persona…" aria-label="Asignar a" />
     </div>
     <label class="field wide">
       <span>Nueva nota</span>
@@ -141,6 +141,7 @@ const toggleMine = () => {
 
   button {
     @include button-secondary;
+    min-height: 44px;
     padding: $space-2 $space-3;
     font-size: $admin-text-sm;
 
@@ -210,6 +211,7 @@ const toggleMine = () => {
   @include button-secondary;
 
   &.small {
+    min-height: 44px;
     padding: 6px 12px;
     font-size: $admin-text-sm;
   }
