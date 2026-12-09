@@ -2,11 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import CatalogEditorForm from '@/components/CatalogEditorForm.vue'
+import CatalogEditorPreview from '@/components/admin/catalog/CatalogEditorPreview.vue'
+import CatalogEditorSkeleton from '@/components/admin/catalog/CatalogEditorSkeleton.vue'
 import type { CatalogItem, CatalogPayload, Category } from '@/services/catalog'
-import { categoryIcon, discountPercent } from '@/config/categories'
+import type { EditorMode } from '@/composables/catalog/useCatalogAdmin'
 import { useDialogStore } from '@/stores/dialog'
 
-export type EditorMode = 'create' | 'edit' | 'duplicate'
+export type { EditorMode }
 
 const props = defineProps<{
   open: boolean
@@ -15,6 +17,8 @@ const props = defineProps<{
   source: CatalogItem | null
   categories: Category[]
   saving: boolean
+  /** Categorías aún en camino: se muestra el esqueleto del editor. */
+  loading?: boolean
 }>()
 
 const emit = defineEmits<{ save: [payload: CatalogPayload]; close: [] }>()
@@ -85,12 +89,6 @@ const canSave = computed(
     !priceError.value,
 )
 
-const categoryName = computed(
-  () => props.categories.find((category) => category._id === form.value.category) ?? null,
-)
-const previewDiscount = computed(() => discountPercent(Number(form.value.price) || 0, form.value.originalPrice))
-const previewIcon = computed(() => categoryIcon(categoryName.value?.slug ?? ''))
-
 const submit = () => {
   if (!canSave.value) return
   emit('save', {
@@ -122,44 +120,18 @@ const requestClose = async () => {
 
 <template>
   <AppModal :open="open" :title="title" :eyebrow="eyebrow" size="xl" :dismissible="!saving" @close="requestClose">
-    <form :id="`catalog-editor-${mode}`" class="editor" @submit.prevent="submit">
+    <CatalogEditorSkeleton v-if="loading" />
+    <form v-else :id="`catalog-editor-${mode}`" class="editor" @submit.prevent="submit">
       <div class="fields">
         <CatalogEditorForm v-model:form="form" :categories="categories" />
       </div>
 
-      <aside class="preview" aria-label="Vista previa de la publicación">
-        <p class="preview-label"><i class="fa-solid fa-eye" aria-hidden="true"></i> Así se verá en la tienda</p>
-
-        <article class="preview-card" :class="{ draft: !form.active }">
-          <div class="preview-media">
-            <img v-if="form.imageUrl" :src="form.imageUrl" :alt="form.name || 'Vista previa'" />
-            <div v-else class="placeholder"><i :class="previewIcon" aria-hidden="true"></i></div>
-            <span v-if="categoryName" class="tag">{{ categoryName.name }}</span>
-            <span v-if="previewDiscount" class="discount">-{{ previewDiscount }}%</span>
-          </div>
-          <div class="preview-body">
-            <p class="availability">
-              <span class="dot" aria-hidden="true"></span>{{ form.active ? 'En stock' : 'Borrador' }}
-            </p>
-            <h3>{{ form.name || 'Nombre del producto' }}</h3>
-            <p class="description">{{ form.description || 'La descripción aparecerá aquí.' }}</p>
-            <ul v-if="form.specifications.some((spec) => spec.label && spec.value)" class="specs">
-              <li v-for="(spec, index) in form.specifications.filter((s) => s.label && s.value).slice(0, 3)" :key="index">
-                <span>{{ spec.label }}</span><strong>{{ spec.value }}</strong>
-              </li>
-            </ul>
-            <div class="price">
-              <small v-if="form.originalPrice && !priceError">Antes ${{ Number(form.originalPrice).toFixed(0) }}</small>
-              <strong>${{ (Number(form.price) || 0).toFixed(2) }}</strong>
-            </div>
-          </div>
-        </article>
-      </aside>
+      <CatalogEditorPreview :form="form" :categories="categories" :price-error="priceError" />
     </form>
 
     <template #footer>
       <button type="button" class="secondary" :disabled="saving" @click="requestClose">Cancelar</button>
-      <button type="submit" :form="`catalog-editor-${mode}`" class="primary" :disabled="!canSave">
+      <button type="submit" :form="`catalog-editor-${mode}`" class="primary" :disabled="!canSave || loading">
         <i :class="saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'" aria-hidden="true"></i>
         {{ saving ? 'Guardando…' : mode === 'edit' ? 'Guardar cambios' : form.active ? 'Publicar ahora' : 'Guardar borrador' }}
       </button>
@@ -177,142 +149,6 @@ const requestClose = async () => {
   min-width: 0;
 }
 
-.preview {
-  @include stack($space-3);
-}
-
-.preview-label {
-  @include admin-eyebrow;
-}
-
-.preview-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid $border-subtle;
-  border-radius: $radius-md;
-  background: $surface-card;
-  box-shadow: $shadow-sm;
-
-  &.draft {
-    border-style: dashed;
-  }
-}
-
-.preview-media {
-  position: relative;
-  height: 180px;
-  overflow: hidden;
-  background: linear-gradient(150deg, $ink-050, $brand-100);
-
-  img {
-    width: 100%;
-    height: 100%;
-    padding: 7%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
-
-  .placeholder {
-    display: flex;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-    color: $brand-700;
-    font-size: 2.5rem;
-    opacity: 0.65;
-  }
-
-  .tag {
-    @include admin-badge($brand-700, rgba(255, 255, 255, 0.92));
-    position: absolute;
-    top: $space-3;
-    left: $space-3;
-    box-shadow: $shadow-xs;
-  }
-
-  .discount {
-    @include admin-badge($white, $accent-500);
-    position: absolute;
-    top: $space-3;
-    right: $space-3;
-    box-shadow: $shadow-xs;
-  }
-}
-
-.preview-body {
-  @include stack($space-2);
-  padding: $space-4;
-
-  h3 {
-    @include display-heading($text-subheading, $width-normal);
-    overflow-wrap: anywhere;
-  }
-}
-
-.availability {
-  @include admin-eyebrow($ok);
-
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: $radius-pill;
-    background: $ok;
-  }
-
-  .draft & {
-    color: $warning-500;
-
-    .dot {
-      background: $warning-500;
-    }
-  }
-}
-
-.description {
-  @include body-text($text-body, $admin-text-sm);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-
-.specs {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid $border-subtle;
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    gap: $space-3;
-    padding-block: $space-1;
-    border-bottom: 1px solid $border-subtle;
-    @include mono-data($text-muted, $admin-text-xs);
-  }
-
-  strong {
-    color: $text-strong;
-    font-weight: $weight-medium;
-    text-align: right;
-  }
-}
-
-.price {
-  @include stack(2px);
-  padding-top: $space-2;
-
-  small {
-    @include mono-data($text-muted, $admin-text-xs);
-    text-decoration: line-through;
-  }
-
-  strong {
-    @include price(1.25rem);
-  }
-}
-
 .primary {
   @include button-primary;
 }
@@ -326,13 +162,6 @@ const requestClose = async () => {
     flex-direction: row;
     align-items: flex-start;
     gap: $space-8;
-  }
-
-  .preview {
-    position: sticky;
-    top: 0;
-    width: 300px;
-    flex: none;
   }
 }
 </style>
