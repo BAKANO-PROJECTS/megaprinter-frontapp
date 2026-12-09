@@ -83,7 +83,7 @@ const submit = async () => {
         <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ error }}
       </p>
 
-      <button type="submit" :disabled="loading">
+      <button type="submit" :disabled="loading" :aria-busy="loading">
         <i v-if="loading" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
         {{ loading ? 'Verificando…' : 'Entrar al panel' }}
         <i v-if="!loading" class="fa-solid fa-arrow-right" aria-hidden="true"></i>
