@@ -1,0 +1,207 @@
+.cart-layer {
+  position: fixed;
+  inset: 0;
+  z-index: $z-drawer;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba($ink-900, 0.65);
+  backdrop-filter: blur(10px);
+}
+
+.cart-drawer {
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100%;
+  flex-direction: column;
+  border-left: 1px solid $border-on-dark;
+  background: $ink-800;
+  box-shadow: $shadow-lg;
+  color: $text-on-dark;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-6 $space-6 $space-5;
+  border-bottom: 1px solid $border-on-dark;
+
+  h2 {
+    margin-top: $space-1;
+    font-size: 1.625rem;
+  }
+}
+
+.eyebrow {
+  @include eyebrow($brand-300);
+}
+
+.icon-button {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $border-on-dark;
+  border-radius: $radius-pill;
+  background: rgba(255, 255, 255, 0.05);
+  color: $text-on-dark;
+  cursor: pointer;
+  transition: background $duration-base $ease-out, transform $duration-base $ease-out;
+  @include focus-ring($brand-300);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: rotate(90deg);
+  }
+}
+
+.drawer-content {
+  @include stack($space-6);
+  @include scroll-area;
+  flex: 1;
+  padding: $space-5 $space-6 $space-6;
+}
+
+.cart-list {
+  @include stack($space-3);
+}
+
+.cart-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-4;
+  border: 1px solid $border-on-dark;
+  border-radius: $radius-md;
+  background: rgba(255, 255, 255, 0.03);
+
+  &.is-new {
+    border-color: $brand-300;
+    background: rgba(0, 163, 224, 0.1);
+  }
+}
+
+.mixed-notice {
+  @include stack($space-3);
+  padding: $space-4;
+  border: 1px solid rgba(255, 206, 0, 0.45);
+  border-radius: $radius-md;
+  background: rgba(255, 206, 0, 0.1);
+  color: $text-on-dark;
+  font-size: $text-body-sm;
+  line-height: $leading-tight;
+
+  strong {
+    color: $yellow;
+  }
+
+  button {
+    align-self: flex-start;
+    padding: $space-2 $space-4;
+    border: 1px solid $yellow;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $yellow;
+    cursor: pointer;
+    font-size: $text-caption;
+    font-weight: $weight-bold;
+    transition: background $duration-base $ease-out, color $duration-base $ease-out;
+    @include focus-ring($yellow);
+
+    &:hover {
+      background: $yellow;
+      color: $key-900;
+    }
+  }
+}
+
+.item-mark {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: $radius-sm;
+  background: $paper-white;
+  color: $brand-500;
+
+  img {
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+    object-fit: contain;
+  }
+}
+
+.item-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: $space-5;
+
+  h3 {
+    font-size: $text-body-sm;
+    font-weight: $weight-semibold;
+    line-height: 1.35;
+  }
+
+  span {
+    color: $brand-300;
+    font-size: $text-caption;
+    font-weight: $weight-bold;
+  }
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid $border-on-dark;
+  border-radius: $radius-xs;
+
+  button {
+    width: 28px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: $text-on-dark;
+    cursor: pointer;
+    font-size: 1rem;
+    @include focus-ring($brand-300);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  strong {
+    min-width: 24px;
+    font-size: $text-caption;
+    text-align: center;
+  }
+}
+
+.remove {
+  position: absolute;
+  top: $space-1;
+  right: $space-1;
+  padding: $space-1;
+  border: 0;
+  background: transparent;
+  color: $ink-400;
+  cursor: pointer;
+  @include focus-ring($brand-300);
+
+  &:hover {
+    color: $danger-500;
+  }
+}
+
+@import './CheckoutModalSummary.scss';
