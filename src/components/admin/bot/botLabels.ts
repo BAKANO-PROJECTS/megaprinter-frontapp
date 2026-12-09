@@ -1,36 +1,44 @@
 import type { BotStage } from '@/services/bot'
 
-/** Mismos nombres y emojis que los flujos de BuilderBot, para leer el panel y el bot igual. */
-export const ROUTE_META: Record<string, { label: string; tone: string }> = {
-  conversation: { label: '💬 Conversación', tone: 'neutral' },
-  catalog: { label: '📚 Catálogo', tone: 'neutral' },
-  confirmOrder: { label: '🧾 Confirmando pedido', tone: 'info' },
-  checkoutCard: { label: '💳 Checkout tarjeta', tone: 'ok' },
-  checkoutTransfer: { label: '🏦 Checkout transferencia', tone: 'ok' },
-  checkoutAdvisor: { label: '🧑‍💼 Checkout asesor', tone: 'warn' },
-  awaitingReceipt: { label: '📸 Esperar comprobante', tone: 'info' },
-  receiptReceived: { label: '🧾 Comprobante recibido', tone: 'ok' },
-  searchOrder: { label: '📦 Consultar pedido', tone: 'neutral' },
-  human: { label: '🙋 Asesor humano', tone: 'warn' },
-  media: { label: '🖼️ Imágenes y comprobantes', tone: 'neutral' },
+/** Mismos nombres que los flujos de BuilderBot (con su ícono), para leer el panel y el bot igual. */
+export interface RouteInfo {
+  label: string
+  icon: string
+  tone: string
 }
 
-export const routeMeta = (route: string) => ROUTE_META[route] ?? { label: route || '—', tone: 'neutral' }
+export const ROUTE_META: Record<string, RouteInfo> = {
+  conversation: { label: 'Conversación', icon: 'fa-solid fa-comment', tone: 'neutral' },
+  catalog: { label: 'Catálogo', icon: 'fa-solid fa-book-open', tone: 'neutral' },
+  confirmOrder: { label: 'Confirmando pedido', icon: 'fa-solid fa-receipt', tone: 'info' },
+  checkoutCard: { label: 'Checkout tarjeta', icon: 'fa-solid fa-credit-card', tone: 'ok' },
+  checkoutTransfer: { label: 'Checkout transferencia', icon: 'fa-solid fa-building-columns', tone: 'ok' },
+  checkoutAdvisor: { label: 'Checkout asesor', icon: 'fa-solid fa-user-tie', tone: 'warn' },
+  awaitingReceipt: { label: 'Esperar comprobante', icon: 'fa-solid fa-camera', tone: 'info' },
+  receiptReceived: { label: 'Comprobante recibido', icon: 'fa-solid fa-receipt', tone: 'ok' },
+  searchOrder: { label: 'Consultar pedido', icon: 'fa-solid fa-box', tone: 'neutral' },
+  human: { label: 'Asesor humano', icon: 'fa-solid fa-hand', tone: 'warn' },
+  media: { label: 'Imágenes y comprobantes', icon: 'fa-solid fa-image', tone: 'neutral' },
+}
+
+export const routeMeta = (route: string): RouteInfo =>
+  ROUTE_META[route] ?? { label: route || '—', icon: 'fa-solid fa-circle-dot', tone: 'neutral' }
 
 /** Endpoint que atendió cada paso, con el nombre del flujo que lo llama. */
-export const ENDPOINT_LABEL: Record<string, string> = {
-  brain: '🧠 Principal',
-  conversation: '💬 Conversación',
-  catalog: '📚 Catálogo',
-  checkout: '🛒 Checkout',
-  'search-order': '📦 Consultar pedido',
-  human: '🙋 Asesor humano',
-  media: '🖼️ Imágenes',
-  'transfer-receipt': '🖼️ Imágenes',
-  assistant: '💬 Conversación',
+export const ENDPOINT_META: Record<string, { label: string; icon: string }> = {
+  brain: { label: 'Principal', icon: 'fa-solid fa-brain' },
+  conversation: { label: 'Conversación', icon: 'fa-solid fa-comment' },
+  catalog: { label: 'Catálogo', icon: 'fa-solid fa-book-open' },
+  checkout: { label: 'Checkout', icon: 'fa-solid fa-cart-shopping' },
+  'search-order': { label: 'Consultar pedido', icon: 'fa-solid fa-box' },
+  human: { label: 'Asesor humano', icon: 'fa-solid fa-hand' },
+  media: { label: 'Imágenes', icon: 'fa-solid fa-image' },
+  'transfer-receipt': { label: 'Imágenes', icon: 'fa-solid fa-image' },
+  assistant: { label: 'Conversación', icon: 'fa-solid fa-comment' },
 }
 
-export const endpointLabel = (endpoint: string) => ENDPOINT_LABEL[endpoint] ?? endpoint
+export const endpointMeta = (endpoint: string) => ENDPOINT_META[endpoint] ?? { label: endpoint, icon: 'fa-solid fa-plug' }
+export const endpointLabel = (endpoint: string) => endpointMeta(endpoint).label
 
 export const STAGE_META: Record<BotStage, { label: string; icon: string }> = {
   idle: { label: 'Explorando', icon: 'fa-solid fa-compass' },
