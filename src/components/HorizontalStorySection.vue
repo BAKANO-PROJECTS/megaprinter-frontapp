@@ -1,78 +1,13 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
+import { ref } from 'vue'
+import { storySteps as steps } from '@/components/home/storySteps'
+import { useHorizontalStory } from '@/components/home/useHorizontalStory'
 
 const section = ref<HTMLElement>()
 const track = ref<HTMLElement>()
 const progress = ref<HTMLElement>()
-let context: gsap.Context | undefined
 
-const steps = [
-  {
-    title: 'Cuéntanos qué ocurre',
-    text: 'Recibimos tu consulta y entendemos el impacto real en tu jornada.',
-    icon: 'fa-solid fa-message',
-    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    title: 'Diagnosticamos sin adivinar',
-    text: 'Revisamos el equipo y aislamos la causa antes de proponer una solución.',
-    icon: 'fa-solid fa-magnifying-glass-chart',
-    image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    title: 'Te damos una respuesta clara',
-    text: 'Conoces el trabajo, el presupuesto y los siguientes pasos antes de avanzar.',
-    icon: 'fa-solid fa-file-circle-check',
-    image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    title: 'Volvemos a poner todo en marcha',
-    text: 'Probamos, calibramos y te entregamos un equipo listo para producir.',
-    icon: 'fa-solid fa-bolt',
-    image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80',
-  },
-]
-
-onMounted(async () => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  await nextTick()
-
-  const sectionEl = section.value
-  const trackEl = track.value
-  const progressEl = progress.value
-  if (!sectionEl || !trackEl || !progressEl) return
-
-  context = gsap.context(() => {
-    const media = gsap.matchMedia()
-    const buildSequence = (durationMultiplier: number) => {
-      const distance = () => Math.max(0, trackEl.scrollWidth - sectionEl.clientWidth)
-      const tween = gsap.to(trackEl, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: 'top top',
-          end: () => `+=${distance() * durationMultiplier}`,
-          pin: true,
-          scrub: 1.25,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) =>
-            gsap.set(progressEl, { scaleX: self.progress, transformOrigin: 'left center' }),
-        },
-      })
-      return () => tween.scrollTrigger?.kill()
-    }
-    media.add('(max-width: 799px)', () => buildSequence(1.8))
-    media.add('(min-width: 800px)', () => buildSequence(1.45))
-  }, sectionEl)
-})
-
-onBeforeUnmount(() => context?.revert())
+useHorizontalStory(section, track, progress)
 </script>
 
 <template>
