@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import StatePanel from '@/components/ui/StatePanel.vue'
+import PersonaEditorSkeleton from './PersonaEditorSkeleton.vue'
 import { getPersona, savePersona } from '@/services/learning'
 import { errorMessage } from '@/services/http'
 import { useDialogStore } from '@/stores/dialog'
@@ -15,6 +17,7 @@ const emit = defineEmits<{ notice: [text: string] }>()
 const dialog = useDialogStore()
 
 const loading = ref(true)
+const loadError = ref('')
 const saving = ref(false)
 const updatedBy = ref('')
 const form = reactive({ personality: '', alwaysSay: [] as string[], neverSay: [] as string[] })
@@ -23,6 +26,8 @@ const drafts = reactive({ alwaysSay: '', neverSay: '' })
 type ListKey = 'alwaysSay' | 'neverSay'
 
 const load = async () => {
+  loading.value = true
+  loadError.value = ''
   try {
     const persona = await getPersona()
     form.personality = persona.personality
@@ -30,7 +35,7 @@ const load = async () => {
     form.neverSay = [...persona.neverSay]
     updatedBy.value = persona.updatedBy || ''
   } catch (caught) {
-    await dialog.notify({ title: 'No pudimos cargar la personalidad', message: errorMessage(caught, 'Intenta de nuevo.'), tone: 'danger' })
+    loadError.value = errorMessage(caught, 'No pudimos cargar la personalidad.')
   } finally {
     loading.value = false
   }
@@ -90,7 +95,8 @@ onMounted(load)
       <p class="muted">Cómo habla Mila, qué debe decir siempre y qué nunca. Se aplica a todas las respuestas que escribe la IA.</p>
     </header>
 
-    <p v-if="loading" class="muted">Cargando…</p>
+    <PersonaEditorSkeleton v-if="loading" />
+    <StatePanel v-else-if="loadError" kind="error" title="No pudimos cargar la personalidad" :message="loadError" @retry="load" />
 
     <form v-else class="card" @submit.prevent="save">
       <label class="field">
@@ -115,7 +121,13 @@ onMounted(load)
         </ul>
         <p v-else class="muted small-text">{{ list.empty }}</p>
         <div class="add">
-          <input v-model="drafts[list.key]" maxlength="240" :placeholder="list.placeholder" :aria-label="list.title" @keydown.enter.prevent="addRule(list.key)" />
+          <input
+            v-model="drafts[list.key]"
+            maxlength="240"
+            :placeholder="list.placeholder"
+            :aria-label="list.title"
+            @keydown.enter.prevent="addRule(list.key)"
+          />
           <button type="button" class="secondary" @click="addRule(list.key)"><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar</button>
         </div>
       </div>
@@ -226,8 +238,8 @@ onMounted(load)
 
 .icon {
   @include button-ghost($text-muted);
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
   padding: 0;
 }
