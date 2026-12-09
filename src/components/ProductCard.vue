@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PriceMethodNote from '@/components/pricing/PriceMethodNote.vue'
 import { computed } from 'vue'
 import ProductMedia from '@/components/ProductMedia.vue'
 import type { CatalogItem } from '@/services/catalog'
@@ -33,6 +34,7 @@ const discount = computed(() => discountPercent(props.product.price, props.produ
         <div class="price">
           <small v-if="product.originalPrice">Antes ${{ product.originalPrice.toFixed(0) }}</small>
           <strong>${{ product.price.toFixed(2) }}</strong>
+          <PriceMethodNote :price="product.price" />
         </div>
         <div class="actions">
           <router-link :to="`/productos/${product.slug || product._id}`">Ver detalle</router-link>
