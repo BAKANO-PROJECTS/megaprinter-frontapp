@@ -63,11 +63,11 @@ export const listAssignees = async () => (await http.get<TicketAssignee[]>('/tic
 export const summarizeTicket = async (id: string) => (await http.post<ServiceTicket>(`/tickets/${id}/summary`, {}, { timeout: 30000 })).data
 
 export const CLASSIFICATION_LABEL: Record<string, string> = {
-  servicio_tecnico: '🛠️ Servicio técnico',
-  suministros: '🧴 Suministros',
-  compra: '🛒 Quiere comprar',
-  seguimiento: '🔁 Seguimiento',
-  no_claro: '❓ Sin clasificar',
+  servicio_tecnico: 'Servicio técnico',
+  suministros: 'Suministros',
+  compra: 'Quiere comprar',
+  seguimiento: 'Seguimiento',
+  no_claro: 'Sin clasificar',
 }
 
 export const TICKET_STATUSES: Array<{ value: TicketStatus; label: string; icon: string }> = [
@@ -84,10 +84,22 @@ export const TICKET_STATUSES: Array<{ value: TicketStatus; label: string; icon: 
 export const ticketStatusMeta = (status: string) =>
   TICKET_STATUSES.find((item) => item.value === status) ?? { value: status as TicketStatus, label: status, icon: 'fa-solid fa-circle' }
 
+/**
+ * Equipos con servicio técnico: solo impresoras, laptops y PC. Monitor y
+ * cámaras quedan para mostrar tickets viejos.
+ */
 export const DEVICE_LABEL: Record<string, string> = {
-  impresora: '🖨️ Impresora',
-  laptop: '💻 Laptop',
-  pc: '🖥️ PC o all in one',
-  monitor: '🖥️ Monitor',
-  camara: '📹 Cámaras',
+  impresora: 'Impresora',
+  laptop: 'Laptop',
+  pc: 'PC o all in one',
+  monitor: 'Monitor',
+  camara: 'Cámaras',
+}
+
+export const DEVICE_ICON: Record<string, string> = {
+  impresora: 'fa-solid fa-print',
+  laptop: 'fa-solid fa-laptop',
+  pc: 'fa-solid fa-desktop',
+  monitor: 'fa-solid fa-tv',
+  camara: 'fa-solid fa-video',
 }

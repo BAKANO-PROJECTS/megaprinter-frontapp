@@ -1,0 +1,140 @@
+// Estilos del detalle de un ticket (TicketDetailModal.vue).
+.detail {
+  @include stack($space-5);
+}
+
+.eyebrow {
+  @include admin-eyebrow;
+}
+
+.summary {
+  @include stack($space-2);
+  padding: $space-4;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-md;
+  background: $surface-card;
+  font-size: $admin-text-md;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  &.attention {
+    border-color: rgba($yellow-deep, 0.35);
+    background: $yellow-wash;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+
+    .eyebrow {
+      flex: 1;
+    }
+  }
+
+  .chip {
+    @include admin-badge;
+  }
+
+  .muted {
+    color: $text-muted;
+  }
+}
+
+.reason {
+  @include row(6px, flex-start);
+  padding: 6px $space-2;
+  border-radius: $radius-sm;
+  background: $yellow-wash;
+  color: $yellow-deep;
+  font-size: $admin-text-xs;
+  font-weight: $weight-semibold;
+}
+
+.regen {
+  @include button-secondary;
+  padding: 6px 12px;
+  font-size: $admin-text-xs;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  > div {
+    @include stack(2px);
+    flex: 1 1 160px;
+    padding: $space-3;
+    border-radius: $radius-sm;
+    background: $surface-sunken;
+
+    span {
+      @include admin-label;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: $admin-text-xs;
+    }
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1;
+}
+
+.tag {
+  @include admin-badge($cyan-deep, $surface-sunken);
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+}
+
+.issue-box {
+  padding: $space-3 $space-4;
+  border-left: 3px solid $cyan;
+  background: $brand-100;
+  font-size: $admin-text-md;
+  overflow-wrap: anywhere;
+}
+
+.ticket-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  a {
+    display: flex;
+    width: 96px;
+    height: 96px;
+    overflow: hidden;
+    border: 1px solid $border-subtle;
+    border-radius: $radius-md;
+    background: $surface-sunken;
+    @include focus-ring;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.wa {
+  @include button-whatsapp;
+}
+
+.ghost {
+  @include button-secondary;
+}
