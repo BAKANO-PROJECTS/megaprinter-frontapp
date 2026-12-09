@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TicketTag from '@/components/admin/tickets/TicketTag.vue'
+import { cardTags } from '@/components/admin/tickets/ticketSmart'
 import type { ServiceTicket } from '@/services/tickets'
 import { headline, priceLabel, waitingFor } from './ticketFormat'
 
@@ -34,8 +36,8 @@ const onDragStart = (event: DragEvent, id: string) => {
       <time :datetime="ticket.createdAt">{{ waitingFor(ticket.createdAt) }}</time>
     </span>
     <strong class="customer">{{ ticket.customerName || ticket.customerPhone }}</strong>
-    <span v-if="ticket.tags?.length" class="tags">
-      <span v-for="tag in ticket.tags" :key="tag" class="tag"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ tag }}</span>
+    <span class="tags">
+      <TicketTag v-for="tag in cardTags(ticket)" :key="tag.key" :tag-key="tag.key" :label="tag.label" />
     </span>
     <span class="want">{{ headline(ticket) }}</span>
     <span v-if="ticket.summary?.needsAttention && ticket.summary.reason" class="reason">
@@ -136,12 +138,6 @@ const onDragStart = (event: DragEvent, id: string) => {
   gap: $space-1;
 }
 
-.tag {
-  @include admin-badge($cyan-deep, $surface-sunken);
-  display: inline-flex;
-  align-items: center;
-  gap: $space-1;
-}
 
 .want {
   display: -webkit-box;
