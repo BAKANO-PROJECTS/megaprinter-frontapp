@@ -1,0 +1,114 @@
+// Resumen y pie del carrito (separado de CheckoutModal.scss por el límite de 300 líneas).
+.summary {
+  @include stack($space-3);
+  padding: $space-5;
+  border: 1px solid rgba(32, 148, 210, 0.28);
+  border-radius: $radius-md;
+  background: rgba(32, 148, 210, 0.1);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    color: $text-on-dark-muted;
+    font-size: $text-body-sm;
+  }
+
+  .total {
+    padding-top: $space-3;
+    border-top: 1px solid $border-on-dark;
+    color: $text-on-dark;
+
+    strong {
+      font-size: 1.5rem;
+      letter-spacing: $tracking-display;
+    }
+  }
+}
+
+.drawer-footer {
+  @include stack($space-3);
+  margin-top: auto;
+}
+
+.checkout {
+  @include button-primary;
+  width: 100%;
+  justify-content: space-between;
+  padding: $space-4 $space-5;
+  border-radius: $radius-md;
+  font-size: $text-body-md;
+}
+
+.secure-note {
+  color: $ink-400;
+  font-size: $text-eyebrow;
+  text-align: center;
+
+  i {
+    margin-right: $space-1;
+    color: $accent-500;
+  }
+}
+
+.empty-state {
+  @include empty-state;
+  flex: 1;
+  justify-content: center;
+  color: $text-on-dark-muted;
+
+  h3 {
+    color: $text-on-dark;
+  }
+
+  .empty-icon {
+    display: flex;
+    width: 72px;
+    height: 72px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid $border-on-dark;
+    border-radius: $radius-pill;
+    color: $brand-300;
+    font-size: 1.625rem;
+  }
+
+  > button {
+    @include button-primary;
+    margin-top: $space-2;
+  }
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity $duration-base $ease-out;
+
+  .cart-drawer {
+    transition: transform $duration-slow $ease-out;
+  }
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+
+  .cart-drawer {
+    transform: translateX(100%);
+  }
+}
+
+// Total con el 8% de la tarjeta (9-dic-2026).
+.summary .card-total {
+  align-items: center;
+  margin-top: -$space-2;
+  font-size: $text-caption;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  strong {
+    color: $text-on-dark;
+  }
+}
