@@ -16,18 +16,18 @@ const look = computed(() => tagLook(props.tagKey))
 <style scoped lang="scss">
 // Tintes claros con texto oscuro del mismo tono: contraste AA sobre la tarjeta blanca.
 $tones: (
-  blue: (#e0ecff, #1d4ed8),
-  violet: (#efe6ff, #6d28d9),
-  teal: (#d9f5ef, #0f766e),
-  slate: (#eceef1, #475569),
-  green: (#dcf5e3, #15803d),
-  sky: (#dff2fd, #0369a1),
-  red: (#fde4e4, #b91c1c),
-  amber: (#fdf0d2, #a16207),
-  indigo: (#e5e7ff, #4338ca),
-  cyan: (#d8f4f8, #0e7490),
-  pink: (#fce4f1, #be185d),
-  orange: (#ffe8d6, #c2410c),
+  'blue': (#e0ecff, #1d4ed8),
+  'violet': (#efe6ff, #6d28d9),
+  'teal': (#d9f5ef, #0f766e),
+  'slate': (#eceef1, #475569),
+  'green': (#dcf5e3, #15803d),
+  'sky': (#dff2fd, #0369a1),
+  'red': (#fde4e4, #b91c1c),
+  'amber': (#fdf0d2, #a16207),
+  'indigo': (#e5e7ff, #4338ca),
+  'cyan': (#d8f4f8, #0e7490),
+  'pink': (#fce4f1, #be185d),
+  'orange': (#ffe8d6, #c2410c),
 );
 
 .ticket-tag {

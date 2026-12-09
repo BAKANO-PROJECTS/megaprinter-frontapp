@@ -1,14 +1,30 @@
 <script setup lang="ts">
 import type { BotConversationSummary } from '@/services/bot'
+import StatePanel from '@/components/ui/StatePanel.vue'
+import ConversationListSkeleton from '@/components/admin/bot/ConversationListSkeleton.vue'
 import { routeMeta, stageMeta, timeAgo } from '@/components/admin/bot/botLabels'
 
-defineProps<{ conversations: BotConversationSummary[]; selected: string; loading: boolean }>()
-const emit = defineEmits<{ select: [phone: string] }>()
+withDefaults(
+  defineProps<{
+    conversations: BotConversationSummary[]
+    selected: string
+    loading: boolean
+    /** Error de la API cuando no hay nada que mostrar. */
+    error?: string
+    /** Hay búsqueda o filtro activo: el vacío ofrece limpiarlos. */
+    filtered?: boolean
+  }>(),
+  { error: '', filtered: false },
+)
+const emit = defineEmits<{ select: [phone: string]; retry: []; clear: [] }>()
+
+const isFile = (item: BotConversationSummary) =>
+  Boolean(item.lastMessage?.hasMedia && item.lastMessage.content.startsWith('['))
 
 const preview = (item: BotConversationSummary) => {
   if (!item.lastMessage) return 'Sin mensajes'
   const who = item.lastMessage.role === 'user' ? '' : 'Bot: '
-  return `${who}${item.lastMessage.hasMedia && item.lastMessage.content.startsWith('[') ? '📎 Archivo' : item.lastMessage.content}`
+  return `${who}${isFile(item) ? 'Archivo' : item.lastMessage.content}`
 }
 
 const initials = (item: BotConversationSummary) =>
@@ -25,11 +41,26 @@ const initials = (item: BotConversationSummary) =>
 
 <template>
   <div class="conversation-list">
-    <p v-if="loading && !conversations.length" class="state">Cargando conversaciones…</p>
-    <p v-else-if="!conversations.length" class="state">
-      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-      Todavía no hay conversaciones con el bot.
-    </p>
+    <ConversationListSkeleton v-if="loading && !conversations.length" />
+    <div v-else-if="error && !conversations.length" class="state">
+      <StatePanel kind="error" :message="error" @retry="emit('retry')" />
+    </div>
+    <div v-else-if="!conversations.length" class="state">
+      <StatePanel
+        v-if="filtered"
+        title="Sin resultados"
+        message="Ninguna conversación coincide con la búsqueda o el filtro."
+        icon="fa-solid fa-magnifying-glass"
+        action-label="Limpiar filtros"
+        @retry="emit('clear')"
+      />
+      <StatePanel
+        v-else
+        title="Sin conversaciones"
+        message="Todavía no hay conversaciones con el bot."
+        icon="fa-brands fa-whatsapp"
+      />
+    </div>
 
     <button
       v-for="item in conversations"
@@ -49,14 +80,21 @@ const initials = (item: BotConversationSummary) =>
           <strong>{{ item.customerName || item.phone }}</strong>
           <time>{{ timeAgo(item.updatedAt) }}</time>
         </span>
-        <span class="preview">{{ preview(item) }}</span>
+        <span class="preview">
+          <i v-if="isFile(item)" class="fa-solid fa-paperclip" aria-hidden="true"></i>
+          {{ preview(item) }}
+        </span>
         <span class="tags">
           <span class="tag stage"><i :class="stageMeta(item.stage).icon" aria-hidden="true"></i>{{ stageMeta(item.stage).label }}</span>
-          <span v-if="item.withHuman" class="tag warn">🙋 Con asesor</span>
+          <span v-if="item.withHuman" class="tag warn"><i class="fa-solid fa-hand" aria-hidden="true"></i>Con asesor</span>
           <span v-if="item.lastError" class="tag danger"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Error</span>
           <span v-if="item.orderNumber" class="tag ok">{{ item.orderNumber }}</span>
-          <span v-else-if="item.cartCount" class="tag">🛒 {{ item.cartCount }} · ${{ item.cartTotal.toFixed(2) }}</span>
-          <span v-if="item.lastRoute && !item.withHuman" class="tag route">{{ routeMeta(item.lastRoute).label }}</span>
+          <span v-else-if="item.cartCount" class="tag">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ item.cartCount }} · ${{ item.cartTotal.toFixed(2) }}
+          </span>
+          <span v-if="item.lastRoute && !item.withHuman" class="tag route">
+            <i :class="routeMeta(item.lastRoute).icon" aria-hidden="true"></i>{{ routeMeta(item.lastRoute).label }}
+          </span>
         </span>
       </span>
     </button>
@@ -70,17 +108,7 @@ const initials = (item: BotConversationSummary) =>
 }
 
 .state {
-  @include stack($space-2);
-  align-items: center;
-  padding: $space-10 $space-4;
-  color: $text-muted;
-  font-size: $admin-text-md;
-  text-align: center;
-
-  i {
-    color: $whatsapp;
-    font-size: 1.75rem;
-  }
+  padding: $space-4;
 }
 
 .item {

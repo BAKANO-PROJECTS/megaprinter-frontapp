@@ -57,3 +57,13 @@ export const orderPath = (order: Order): OrderStatus[] => [
   'shipped',
   'delivered',
 ]
+
+/** Transferencia con comprobante que todavía se puede aprobar o rechazar. */
+export const canReviewTransfer = (order: Order) =>
+  order.source === 'transfer' &&
+  order.status === 'pending' &&
+  !!order.transfer?.receipts?.length &&
+  order.transfer.status !== 'approved'
+
+/** Se puede cargar o actualizar la guía de envío. */
+export const canShipOrder = (order: Order) => ['paid', 'processing', 'shipped'].includes(order.status)

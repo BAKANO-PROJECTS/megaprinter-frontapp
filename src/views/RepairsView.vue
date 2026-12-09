@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import Navbar from '@/components/Navbar.vue'
 import FooterSection from '@/components/FooterSection.vue'
 import CheckoutModal from '@/components/CheckoutModal.vue'
-import { getCatalog, type CatalogItem } from '@/services/catalog'
+import StatePanel from '@/components/ui/StatePanel.vue'
+import ServiceRow from '@/components/repairs/ServiceRow.vue'
+import ServiceRowSkeleton from '@/components/repairs/ServiceRowSkeleton.vue'
+import type { CatalogItem } from '@/services/catalog'
+import { useCatalogItems } from '@/composables/products/useCatalogItems'
 import { useCartStore } from '@/stores/cart'
 import { whatsappLink } from '@/config/brand'
 
 const cartStore = useCartStore()
-const services = ref<CatalogItem[]>([])
-const loading = ref(true)
+const { items: services, loading, error, load } = useCatalogItems('service')
 
 const steps = [
   { number: '01', name: 'Diagnóstico' },
@@ -22,14 +24,6 @@ const bookingLink = whatsappLink('Hola Megaprinter, necesito agendar un diagnós
 
 const addToCart = (item: CatalogItem) =>
   cartStore.addItem({ id: item._id, name: item.name, price: item.price, image: item.imageUrl })
-
-onMounted(async () => {
-  try {
-    services.value = await getCatalog('service')
-  } finally {
-    loading.value = false
-  }
-})
 </script>
 
 <template>
@@ -68,36 +62,42 @@ onMounted(async () => {
           <h2>Ingresa con un problema.<br />Sal con una respuesta.</h2>
         </header>
 
-        <div class="service-list">
-          <p v-if="loading" class="state">Cargando servicios…</p>
+        <div class="service-list" :aria-busy="loading">
+          <template v-if="loading">
+            <ServiceRowSkeleton v-for="n in 4" :key="`skeleton-${n}`" />
+          </template>
 
-          <article v-for="(service, index) in services" :key="service._id" class="service">
-            <b class="index">{{ String(index + 1).padStart(2, '0') }}</b>
+          <StatePanel
+            v-else-if="error"
+            kind="error"
+            tone="dark"
+            title="No pudimos cargar los servicios"
+            :message="error"
+            @retry="load"
+          />
 
-            <div class="thumb">
-              <img v-if="service.imageUrl" :src="service.imageUrl" :alt="service.name" loading="lazy" />
-              <i v-else class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-            </div>
+          <template v-else-if="services.length">
+            <ServiceRow
+              v-for="(service, index) in services"
+              :key="service._id"
+              :service="service"
+              :index="index"
+              @request="addToCart"
+            />
+          </template>
 
-            <div class="service-copy">
-              <span>{{ service.category.name }}</span>
-              <h3>{{ service.name }}</h3>
-              <p>{{ service.description }}</p>
-            </div>
-
-            <div class="service-action">
-              <strong>Desde ${{ service.price.toFixed(2) }}</strong>
-              <button type="button" @click="addToCart(service)">
-                Solicitar <i class="fa-solid fa-plus" aria-hidden="true"></i>
-              </button>
-            </div>
-          </article>
-
-          <div v-if="!loading && !services.length" class="state empty">
-            <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-            <p>Aún no hay servicios publicados en línea.</p>
-            <a :href="bookingLink" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
-          </div>
+          <StatePanel
+            v-else
+            kind="empty"
+            tone="dark"
+            icon="fa-solid fa-screwdriver-wrench"
+            title="Aún no hay servicios publicados en línea."
+            message="Cuéntanos qué le pasa a tu equipo y te orientamos."
+          >
+            <a class="state-link" :href="bookingLink" target="_blank" rel="noopener">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp
+            </a>
+          </StatePanel>
         </div>
       </section>
     </main>
@@ -215,91 +215,10 @@ h1 {
   border-top: 1px solid $border-on-dark;
 }
 
-.service {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-4;
-  padding-block: $space-5;
-  border-bottom: 1px solid $border-on-dark;
-}
-
-.index {
-  color: $brand-300;
-  font-size: $text-eyebrow;
-  font-weight: $weight-bold;
-}
-
-.thumb {
-  display: flex;
-  width: 68px;
-  height: 68px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: $radius-pill;
-  background: $surface-dark-raised;
-  color: $brand-300;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-.service-copy {
-  @include stack($space-2);
-  min-width: 180px;
-  flex: 1;
-
-  > span {
-    @include eyebrow($brand-300);
-  }
-
-  h3 {
-    font-size: $text-heading;
-  }
-
-  p {
-    @include body-text($text-on-dark-muted, $text-body-sm);
-  }
-}
-
-.service-action {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-4;
-
-  strong {
-    font-size: $text-body-sm;
-  }
-
-  button {
-    @include button-on-dark;
-  }
-}
-
-.state {
-  padding-block: $space-10;
-  color: $text-on-dark-muted;
-
-  &.empty {
-    @include empty-state;
-    color: $text-on-dark-muted;
-
-    i {
-      color: $brand-300;
-    }
-
-    a {
-      @include button-primary;
-      margin-top: $space-2;
-    }
-  }
+.state-link {
+  @include button-primary;
+  min-height: 44px;
+  margin-top: $space-2;
 }
 
 @include from($bp-md) {
@@ -331,24 +250,6 @@ h1 {
         border-right: 0;
       }
     }
-  }
-
-  .service {
-    flex-wrap: nowrap;
-    gap: $space-8;
-  }
-
-  .thumb {
-    width: 110px;
-    height: 110px;
-    border-radius: $radius-md;
-  }
-
-  .service-action {
-    width: 150px;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: $space-3;
   }
 }
 </style>

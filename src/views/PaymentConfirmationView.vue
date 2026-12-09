@@ -6,6 +6,7 @@ import { errorMessage } from '@/services/http'
 import { useCartStore } from '@/stores/cart'
 import { whatsappLink } from '@/config/brand'
 import BrandMark from '@/components/BrandMark.vue'
+import PaymentConfirmationSkeleton from '@/components/orders/PaymentConfirmationSkeleton.vue'
 
 const route = useRoute()
 const cartStore = useCartStore()
@@ -47,7 +48,7 @@ const message = computed(() => {
 const iconClass = computed(
   () =>
     ({
-      loading: 'fa-solid fa-spinner fa-spin',
+      loading: '',
       approved: 'fa-solid fa-circle-check',
       cancelled: 'fa-solid fa-circle-xmark',
       failed: 'fa-solid fa-triangle-exclamation',
@@ -87,31 +88,40 @@ onMounted(async () => {
 
 <template>
   <main class="confirmation-page">
-    <section class="card" :class="`is-${status}`">
-      <i class="status-icon" :class="iconClass" aria-hidden="true"></i>
+    <section class="card" :class="`is-${status}`" :aria-busy="status === 'loading'">
+      <PaymentConfirmationSkeleton v-if="status === 'loading'">
+        <BrandMark tone="light" size="sm" />
+        <p class="eyebrow">Confirmación de Payphone</p>
+      </PaymentConfirmationSkeleton>
 
-      <BrandMark tone="light" size="sm" />
-      <p class="eyebrow">Confirmación de Payphone</p>
+      <template v-else>
+        <i class="status-icon" :class="iconClass" aria-hidden="true"></i>
 
-      <h1>{{ title }}</h1>
-      <p class="message" role="status">{{ message }}</p>
+        <BrandMark tone="light" size="sm" />
+        <p class="eyebrow">Confirmación de Payphone</p>
 
-      <p v-if="status !== 'loading'" class="transaction">
-        Transacción: {{ clientTransactionId || 'No disponible' }}
-      </p>
+        <h1>{{ title }}</h1>
+        <p class="message" role="status">{{ message }}</p>
 
-      <div v-if="status !== 'loading'" class="actions">
-        <a v-if="status === 'approved' && fromBot" :href="backToChat" class="primary whatsapp">
-          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Volver a WhatsApp
-        </a>
-        <router-link v-if="status === 'approved' && orderToken" :to="{ name: 'TrackOrder', params: { token: orderToken } }" :class="fromBot ? 'ghost' : 'primary'">
-          Ver mi pedido {{ orderNumber }}
-        </router-link>
-        <router-link v-else to="/" class="primary">Volver al inicio</router-link>
-        <a v-if="status !== 'approved'" :href="supportLink" target="_blank" rel="noopener" class="ghost">
-          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hablar con soporte
-        </a>
-      </div>
+        <p class="transaction">Transacción: {{ clientTransactionId || 'No disponible' }}</p>
+
+        <div class="actions">
+          <a v-if="status === 'approved' && fromBot" :href="backToChat" class="primary whatsapp">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Volver a WhatsApp
+          </a>
+          <router-link
+            v-if="status === 'approved' && orderToken"
+            :to="{ name: 'TrackOrder', params: { token: orderToken } }"
+            :class="fromBot ? 'ghost' : 'primary'"
+          >
+            Ver mi pedido {{ orderNumber }}
+          </router-link>
+          <router-link v-else to="/" class="primary">Volver al inicio</router-link>
+          <a v-if="status !== 'approved'" :href="supportLink" target="_blank" rel="noopener" class="ghost">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hablar con soporte
+          </a>
+        </div>
+      </template>
     </section>
   </main>
 </template>
@@ -128,6 +138,7 @@ onMounted(async () => {
 
 .card {
   @include stack($space-4);
+  width: 100%;
   max-width: 500px;
   align-items: center;
   padding: $space-12 $space-8;

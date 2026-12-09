@@ -97,6 +97,8 @@ defineExpose({ priceError })
           :options="categoryOptions"
           placeholder="Selecciona una categoría"
           icon="fa-solid fa-folder-open"
+          searchable
+          search-placeholder="Buscar categoría…"
           aria-label="Categoría"
           @update:model-value="setCategory"
         />

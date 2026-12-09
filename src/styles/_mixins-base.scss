@@ -1,0 +1,262 @@
+// =============================================================================
+// Mixins — primitivas de layout y los patrones recurrentes de la interfaz.
+// Los componentes componen esto en vez de redeclarar botones, tarjetas e inputs.
+// =============================================================================
+
+@use 'tokens' as *;
+
+// -----------------------------------------------------------------------------
+// Responsive
+// -----------------------------------------------------------------------------
+@mixin from($breakpoint) {
+  @media (min-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin until($breakpoint) {
+  @media (max-width: $breakpoint - 1px) {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Layout
+// -----------------------------------------------------------------------------
+@mixin container($max: $content-max) {
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding-inline: $gutter;
+}
+
+@mixin section($top: $section-y, $bottom: $section-y) {
+  padding-block: $top $bottom;
+  padding-inline: $gutter;
+}
+
+@mixin stack($gap: $space-4) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+@mixin row($gap: $space-4, $align: center) {
+  display: flex;
+  align-items: $align;
+  gap: $gap;
+}
+
+// -----------------------------------------------------------------------------
+// Tipografia
+// -----------------------------------------------------------------------------
+
+/// Etiqueta de dato. Va en mono porque etiqueta informacion de taller
+/// (categorias, referencias, pasos) y eso separa el dato del discurso.
+@mixin eyebrow($color: $cyan-deep) {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  color: $color;
+  font-family: $font-mono;
+  font-size: $text-eyebrow;
+  font-weight: $weight-medium;
+  letter-spacing: $tracking-eyebrow;
+  text-transform: uppercase;
+}
+
+@mixin display-heading($size: $text-display, $width: $width-expanded) {
+  // `if()` como funcion esta obsoleto en Sass moderno; se resuelve con @if.
+  $wdth: 100;
+  @if $width == $width-expanded {
+    $wdth: 112;
+  } @else if $width == $width-condensed {
+    $wdth: 88;
+  }
+
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: $weight-black;
+  font-stretch: $width;
+  font-variation-settings: 'wdth' #{$wdth};
+  line-height: $leading-display;
+  letter-spacing: $tracking-display;
+  text-transform: none;
+
+  em {
+    font-style: normal;
+    font-weight: $weight-regular;
+    color: $cyan;
+  }
+}
+
+@mixin body-text($color: $text-body, $size: $text-body-md) {
+  color: $color;
+  font-family: $font-sans;
+  font-size: $size;
+  line-height: $leading-body;
+}
+
+@mixin mono-data($color: $text-muted, $size: $text-caption) {
+  color: $color;
+  font-family: $font-mono;
+  font-size: $size;
+  font-weight: $weight-regular;
+  letter-spacing: $tracking-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin price($size: 1.5rem, $color: $text-strong) {
+  color: $color;
+  font-family: $font-mono;
+  font-size: $size;
+  font-weight: $weight-medium;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// -----------------------------------------------------------------------------
+// Elementos firma
+// -----------------------------------------------------------------------------
+
+/// Barra de calibracion CMYK. Es el divisor de seccion del sitio: reemplaza a
+/// la linea gris generica y dice de que negocio se trata sin escribirlo.
+@mixin calibration-strip($height: 4px) {
+  height: $height;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    $cyan 0 25%,
+    $magenta 25% 50%,
+    $yellow 50% 75%,
+    $key-900 75% 100%
+  );
+}
+
+/// Marca de registro de imprenta. Se coloca en esquinas de bloques que hablan
+/// de precision (diagnostico, ficha tecnica).
+@mixin registration-mark($size: 18px, $color: $cyan) {
+  position: relative;
+  width: $size;
+  height: $size;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: $color;
+  }
+
+  &::before {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+
+  &::after {
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+}
+
+/// Duotono: toda fotografia se imprime a dos tintas (key + cyan). Unifica
+/// imagenes de origen dispar y las saca del terreno del banco de imagenes.
+@mixin duotone($opacity: 0.9) {
+  position: relative;
+  overflow: hidden;
+  background: $key-800;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.12) brightness(0.94);
+    opacity: $opacity;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(150deg, rgba(0, 163, 224, 0.55), rgba(12, 12, 14, 0.55));
+    mix-blend-mode: color;
+    pointer-events: none;
+  }
+}
+
+/// Textura de trama de semitono, muy sutil, para fondos oscuros amplios.
+@mixin halftone($opacity: 0.05) {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, $opacity) 1px, transparent 1px);
+    background-size: 6px 6px;
+    pointer-events: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Accesibilidad
+// -----------------------------------------------------------------------------
+@mixin focus-ring($color: $cyan) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: 2px;
+    border-radius: $radius-xs;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// -----------------------------------------------------------------------------
+// Superficies
+// -----------------------------------------------------------------------------
+@mixin card($padding: $space-6, $radius: $radius-md) {
+  padding: $padding;
+  border: 1px solid $border-subtle;
+  border-radius: $radius;
+  background: $surface-card;
+  box-shadow: $shadow-sm;
+}
+
+@mixin card-dark($padding: $space-6, $radius: $radius-md) {
+  padding: $padding;
+  border: 1px solid $border-on-dark;
+  border-radius: $radius;
+  background: $surface-dark-raised;
+  color: $text-on-dark;
+}
+
+@mixin hairline($color: $border-subtle) {
+  border: 0;
+  border-top: 1px solid $color;
+}

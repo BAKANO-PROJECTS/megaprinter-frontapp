@@ -154,20 +154,19 @@ h1 {
   }
 }
 
-.state-panel {
-  @include empty-state;
+.state-main {
+  @include container;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   justify-content: center;
-  padding-top: calc(72px + #{$space-16});
+  padding-block: calc(72px + #{$space-16}) $space-16;
+}
 
-  h1 {
-    font-size: $text-title;
-  }
-
-  a {
-    @include button-primary;
-    margin-top: $space-2;
-  }
+.state-link {
+  @include button-primary;
+  min-height: 44px;
+  margin-top: $space-2;
 }
 
 @include from($bp-md) {

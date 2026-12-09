@@ -1,0 +1,158 @@
+// =============================================================================
+// Tarjetas, campos y badges del panel interno.
+// =============================================================================
+
+@use 'tokens' as *;
+@use 'mixins' as *;
+@use 'admin-base' as *;
+
+@mixin admin-card($padding: $space-6) {
+  padding: $padding;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
+  background: $surface-card;
+  box-shadow: $shadow-xs;
+}
+
+@mixin admin-card-title {
+  @include row($space-3);
+  padding: $space-5 $space-6;
+  border-bottom: 1px solid $border-subtle;
+
+  .title-icon {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-sm;
+    background: $brand-100;
+    color: $brand-600;
+  }
+
+  span {
+    @include admin-eyebrow;
+  }
+
+  h2 {
+    margin-top: 2px;
+    font-size: $admin-text-lg;
+  }
+}
+
+@mixin admin-stat-card {
+  @include stack($space-2);
+  width: 150px;
+  padding: $space-5;
+  border-radius: $radius-md;
+  background: $ink-800;
+  color: $text-on-dark;
+
+  i {
+    color: $brand-300;
+  }
+
+  strong {
+    font-size: 2rem;
+    font-weight: $weight-black;
+    line-height: 1;
+    letter-spacing: $tracking-display;
+  }
+
+  span {
+    color: $text-on-dark-muted;
+    font-size: $admin-text-xs;
+  }
+}
+
+@mixin admin-refresh-button {
+  @include button-base;
+  align-self: flex-start;
+  background: $ink-800;
+  color: $text-on-dark;
+
+  &:hover:not(:disabled) {
+    background: $ink-700;
+    transform: translateY(-2px);
+  }
+}
+
+@mixin admin-field {
+  @include stack($space-2);
+
+  > span {
+    @include admin-label($text-strong);
+  }
+
+  input,
+  textarea,
+  select {
+    @include input-base;
+  }
+
+  textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+}
+
+// Icono decorativo dentro de un input. El icono no debe capturar el click o el
+// campo deja de enfocarse al pulsar sobre el.
+@mixin admin-input-icon {
+  position: relative;
+
+  > i {
+    position: absolute;
+    top: 50%;
+    left: $space-4;
+    color: $brand-500;
+    font-size: $text-caption;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  input,
+  select {
+    padding-left: $space-10;
+  }
+}
+
+@mixin admin-status-badge {
+  @include admin-badge;
+
+  &.paid {
+    background: $success-100;
+    color: $success-500;
+  }
+
+  &.processing {
+    background: $brand-100;
+    color: $brand-700;
+  }
+
+  &.shipped {
+    background: $brand-100;
+    color: $cyan-dark;
+  }
+
+  &.delivered {
+    background: $key-900;
+    color: $text-on-dark;
+  }
+
+  &.cancelled {
+    background: $danger-100;
+    color: $danger-500;
+  }
+
+  &.whatsapp {
+    background: $accent-100;
+    color: $accent-600;
+  }
+
+  &.pending {
+    background: $warning-100;
+    color: $warning-500;
+  }
+}

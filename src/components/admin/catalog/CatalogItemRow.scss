@@ -1,0 +1,224 @@
+// Estilos de CatalogItemRow.vue (fila del inventario del catálogo).
+.item-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-3 $space-4;
+  padding: $space-4 $space-5;
+  border-top: 1px solid $border-subtle;
+  transition: background $duration-fast $ease-out;
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: $surface-page;
+    }
+  }
+
+  &.draft {
+    .thumb {
+      opacity: 0.55;
+    }
+
+    h3 {
+      color: $text-body;
+    }
+  }
+}
+
+.thumb {
+  display: flex;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-md;
+  background: $surface-page;
+  color: $brand-500;
+  font-size: 1.375rem;
+
+  img {
+    width: 100%;
+    height: 100%;
+    padding: 8%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+}
+
+.copy {
+  @include stack(6px);
+  min-width: 0;
+  flex: 1 1 200px;
+
+  h3 {
+    color: $text-strong;
+    font-size: $admin-text-base;
+    font-weight: $weight-bold;
+    line-height: 1.35;
+  }
+
+  p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    @include body-text($text-body, $admin-text-sm);
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  @include admin-badge;
+  padding: 2px 9px;
+
+  &.category {
+    background: $cyan-wash;
+    color: $cyan-dark;
+  }
+
+  &.status {
+    @include admin-status-badge;
+    padding: 2px 9px;
+  }
+}
+
+.pricing {
+  @include stack(2px);
+  flex: 0 0 auto;
+  align-items: flex-start;
+
+  strong {
+    @include price(1.25rem, $text-strong);
+    font-weight: $weight-semibold;
+  }
+
+  small {
+    @include row($space-2);
+    @include mono-data($text-muted, $admin-text-xs);
+
+    em {
+      padding: 1px 6px;
+      border-radius: $radius-pill;
+      background: $accent-100;
+      color: $accent-600;
+      font-style: normal;
+      font-weight: $weight-semibold;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  button {
+    @include button-secondary;
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: $space-2 $space-3;
+    font-size: $admin-text-sm;
+  }
+
+  .primary {
+    border-color: $key-900;
+    background: $key-900;
+    color: $text-on-dark;
+
+    &:hover:not(:disabled) {
+      border-color: $key-700;
+      background: $key-700;
+      color: $text-on-dark;
+    }
+  }
+
+  .delete {
+    flex: none;
+    color: $danger-500;
+
+    &:hover:not(:disabled) {
+      border-color: $danger-500;
+      background: $danger-100;
+      color: $danger-500;
+    }
+  }
+}
+
+@include from($bp-md) {
+  .item-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: $space-5;
+  }
+
+  .thumb {
+    width: 88px;
+    height: 88px;
+  }
+
+  .pricing {
+    width: 120px;
+    align-items: flex-end;
+    text-align: right;
+
+    small {
+      justify-content: flex-end;
+    }
+  }
+
+  // Escritorio: botones de icono con su texto en el tooltip; "Editar" conserva el texto.
+  .actions {
+    width: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+
+    button {
+      flex: none;
+      min-width: 44px;
+    }
+
+    span {
+      @include visually-hidden;
+    }
+
+    .primary span {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip-path: none;
+      overflow: visible;
+      white-space: normal;
+    }
+  }
+}
+
+@include from($bp-xl) {
+  .actions {
+    min-width: 330px;
+  }
+
+  .actions span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    overflow: visible;
+    white-space: normal;
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
 import TicketActions from './TicketActions.vue'
 import { CLASSIFICATION_LABEL, DEVICE_ICON, summarizeTicket, updateTicket, type ServiceTicket, type TicketAssignee } from '@/services/tickets'
 import { errorMessage } from '@/services/http'
@@ -74,7 +75,8 @@ const save = async (data: Parameters<typeof updateTicket>[1], message: string, d
           <p v-if="ticket.summary.wants"><strong>Qué quiere:</strong> {{ ticket.summary.wants }}</p>
           <p v-if="ticket.summary.needsAttention" class="reason"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ ticket.summary.reason }}</p>
         </template>
-        <p v-else class="muted">{{ summarizing ? 'Leyendo la conversación…' : 'Aún no hay resumen.' }}</p>
+        <BaseSkeleton v-else-if="summarizing" variant="text" :lines="3" height="13px" />
+        <p v-else class="muted">Aún no hay resumen.</p>
       </section>
 
       <div class="facts">

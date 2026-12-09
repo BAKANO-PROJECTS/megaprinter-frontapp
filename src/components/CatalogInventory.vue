@@ -2,11 +2,14 @@
 import { computed, ref } from 'vue'
 import AppSelect, { type SelectOption } from '@/components/ui/AppSelect.vue'
 import CatalogItemRow from '@/components/admin/CatalogItemRow.vue'
+import CatalogItemRowSkeleton from '@/components/admin/catalog/CatalogItemRowSkeleton.vue'
+import StatePanel from '@/components/ui/StatePanel.vue'
 import type { CatalogItem } from '@/services/catalog'
 import { categoriesFrom, categoryIcon } from '@/config/categories'
 
-const props = defineProps<{ items: CatalogItem[]; loading: boolean; busyId: string }>()
+const props = defineProps<{ items: CatalogItem[]; loading: boolean; busyId: string; error?: string }>()
 const emit = defineEmits<{
+  retry: []
   edit: [item: CatalogItem]
   toggle: [item: CatalogItem]
   duplicate: [item: CatalogItem]
@@ -86,7 +89,13 @@ const resetFilters = () => {
         <input v-model="search" type="search" placeholder="Buscar por nombre, descripción o categoría" />
       </label>
       <div class="filter">
-        <AppSelect v-model="category" :options="categoryOptions" aria-label="Filtrar por categoría" />
+        <AppSelect
+          v-model="category"
+          :options="categoryOptions"
+          searchable
+          search-placeholder="Buscar categoría…"
+          aria-label="Filtrar por categoría"
+        />
       </div>
       <div class="filter">
         <AppSelect v-model="state" :options="stateOptions" aria-label="Filtrar por estado" />
@@ -99,9 +108,13 @@ const resetFilters = () => {
       </button>
     </div>
 
-    <div v-if="loading" class="empty">
-      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-      <h3>Cargando catálogo</h3>
+    <!-- Esqueleto solo en la primera carga; un refresco con datos no lo vuelve a mostrar. -->
+    <div v-if="loading && !items.length" class="item-list" aria-busy="true" aria-label="Preparando el inventario">
+      <CatalogItemRowSkeleton v-for="n in 5" :key="n" />
+    </div>
+
+    <div v-else-if="error && !items.length" class="state">
+      <StatePanel kind="error" title="No pudimos cargar el catálogo" :message="error" @retry="emit('retry')" />
     </div>
 
     <div v-else-if="filteredItems.length" class="item-list">
@@ -117,13 +130,21 @@ const resetFilters = () => {
       />
     </div>
 
-    <div v-else class="empty">
-      <i class="fa-solid fa-box-open" aria-hidden="true"></i>
-      <h3>{{ hasFilters ? 'Nada coincide con esos filtros' : 'No hay publicaciones aquí' }}</h3>
-      <p>
-        {{ hasFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Crea el primer producto o servicio con el botón "Nuevo producto".' }}
-      </p>
-      <button v-if="hasFilters" type="button" class="reset" @click="resetFilters">Limpiar filtros</button>
+    <div v-else class="state">
+      <StatePanel
+        v-if="hasFilters"
+        title="Nada coincide con esos filtros"
+        message="Prueba con otra búsqueda o limpia los filtros."
+        icon="fa-solid fa-box-open"
+        action-label="Limpiar filtros"
+        @retry="resetFilters"
+      />
+      <StatePanel
+        v-else
+        title="No hay publicaciones aquí"
+        message='Crea el primer producto o servicio con el botón "Nuevo producto".'
+        icon="fa-solid fa-box-open"
+      />
     </div>
   </section>
 </template>
@@ -177,6 +198,7 @@ const resetFilters = () => {
 
 .reset {
   @include button-ghost($brand-600);
+  min-height: 44px;
   padding: $space-2 $space-3;
   font-size: $admin-text-sm;
 }
@@ -186,20 +208,8 @@ const resetFilters = () => {
   flex-direction: column;
 }
 
-.empty {
-  @include empty-state;
-
-  h3 {
-    font-size: $admin-text-lg;
-  }
-
-  p {
-    font-size: $admin-text-md;
-  }
-
-  button {
-    @include button-secondary;
-  }
+.state {
+  padding: $space-5;
 }
 
 @include from($bp-md) {

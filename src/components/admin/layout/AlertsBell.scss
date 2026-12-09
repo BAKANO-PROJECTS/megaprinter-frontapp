@@ -1,0 +1,165 @@
+// Estilos de AlertsBell.vue (campana y panel de alertas).
+.alerts {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  z-index: $z-modal - 10;
+}
+
+.bell {
+  position: relative;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-pill;
+  background: $surface-card;
+  color: $text-strong;
+  box-shadow: $shadow-sm;
+  cursor: pointer;
+  @include focus-ring;
+
+  &.ringing i {
+    color: $warning-500;
+  }
+}
+
+.count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: $radius-pill;
+  background: $danger-500;
+  color: $paper-white;
+  font-size: $admin-text-xs;
+  font-weight: $weight-black;
+  text-align: center;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+}
+
+.panel {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  display: flex;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(70vh, 560px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-md;
+  background: $surface-card;
+  box-shadow: $shadow-lg;
+
+  header {
+    @include row($space-2);
+    justify-content: space-between;
+    padding: $space-3 $space-4;
+    border-bottom: 1px solid $border-subtle;
+  }
+
+  ul {
+    overflow-y: auto;
+  }
+}
+
+.read-all {
+  @include button-ghost;
+  min-height: 44px;
+  padding: $space-1 $space-2;
+  font-size: $admin-text-xs;
+}
+
+.empty {
+  @include row($space-2);
+  justify-content: center;
+  padding: $space-6;
+  color: $text-muted;
+  font-size: $admin-text-sm;
+  text-align: center;
+}
+
+.state {
+  padding: $space-4;
+}
+
+.item {
+  @include row($space-3, flex-start);
+  width: 100%;
+  padding: $space-3 $space-4;
+  border: 0;
+  border-bottom: 1px solid $border-subtle;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover {
+    background: $surface-sunken;
+  }
+
+  &.unread {
+    background: $brand-100;
+  }
+
+  .icon {
+    display: flex;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-pill;
+    background: $surface-sunken;
+    font-size: $admin-text-sm;
+  }
+
+  &.ok .icon {
+    background: $success-100;
+    color: $success-500;
+  }
+
+  &.warn .icon {
+    background: $warning-100;
+    color: $warning-500;
+  }
+
+  &.danger .icon {
+    background: $danger-100;
+    color: $danger-500;
+  }
+
+  &.info .icon {
+    background: $brand-100;
+    color: $cyan-dark;
+  }
+}
+
+.copy {
+  @include stack(2px);
+  min-width: 0;
+
+  strong {
+    font-size: $admin-text-md;
+  }
+
+  small {
+    color: $text-body;
+    font-size: $admin-text-sm;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    color: $text-muted;
+    font-size: $admin-text-xs;
+  }
+}
