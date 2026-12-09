@@ -58,8 +58,11 @@
     font-family: $font-display;
     font-size: $text-subheading;
     font-weight: $weight-semibold;
-    text-transform: capitalize;
     white-space: nowrap;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 
   &__nav {
