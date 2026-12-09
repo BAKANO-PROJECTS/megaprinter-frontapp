@@ -1,0 +1,144 @@
+// Estilos de CategoryManager.vue (modal de categorías del catálogo).
+.create {
+  display: flex;
+  gap: $space-2;
+  margin-bottom: $space-4;
+
+  > button {
+    @include button-primary;
+    flex: none;
+  }
+}
+
+.create-field {
+  @include admin-search;
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding-block: $space-3;
+  border-top: 1px solid $border-subtle;
+}
+
+.row-icon {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-sm;
+  background: $brand-100;
+  color: $brand-600;
+  font-size: $admin-text-sm;
+}
+
+.row-copy {
+  @include stack(2px);
+  min-width: 0;
+  flex: 1;
+
+  strong {
+    color: $text-strong;
+    font-size: $admin-text-base;
+  }
+
+  small {
+    @include truncate;
+    @include mono-data($text-muted, $admin-text-xs);
+  }
+}
+
+.row-actions {
+  display: flex;
+  gap: $space-1;
+}
+
+.rename {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: $space-1;
+
+  input {
+    @include input-base;
+    min-width: 0;
+    flex: 1;
+    padding: $space-2 $space-3;
+    // 16px en móvil: con menos, iOS hace zoom al enfocar.
+    font-size: 1rem;
+
+    @include from($bp-md) {
+      font-size: $admin-text-md;
+    }
+  }
+}
+
+.icon-button {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-sm;
+  background: $surface-card;
+  color: $text-body;
+  cursor: pointer;
+  transition: border-color $duration-base $ease-out, color $duration-base $ease-out;
+  @include focus-ring;
+
+  &:hover:not(:disabled) {
+    border-color: $brand-500;
+    color: $brand-700;
+  }
+
+  &.save {
+    color: $success-500;
+  }
+
+  &.delete:hover:not(:disabled) {
+    border-color: $danger-500;
+    color: $danger-500;
+  }
+
+  &.blocked {
+    opacity: 0.45;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.empty {
+  padding-block: $space-6;
+  color: $text-muted;
+  font-size: $admin-text-sm;
+  text-align: center;
+}
+
+.tip {
+  display: flex;
+  gap: $space-2;
+  margin-top: $space-4;
+  padding: $space-3;
+  border-radius: $radius-sm;
+  background: $brand-100;
+  color: $brand-700;
+  font-size: $admin-text-sm;
+  line-height: $leading-body;
+}
+
+.close {
+  @include button-secondary;
+}
