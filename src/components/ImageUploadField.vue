@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
 import { uploadCatalogImage } from '@/services/catalog'
 import { errorMessage } from '@/services/http'
 
@@ -58,7 +59,9 @@ defineExpose({ uploading })
 
     <p v-if="uploadError" class="upload-error" role="alert">{{ uploadError }}</p>
 
-    <div v-if="modelValue" class="image-preview">
+    <!-- Mientras sube, la vista previa ocupa su lugar con la misma altura. -->
+    <BaseSkeleton v-if="uploading" height="180px" radius="10px" />
+    <div v-else-if="modelValue" class="image-preview">
       <img :src="modelValue" alt="Vista previa de la imagen cargada" />
       <button type="button" aria-label="Quitar imagen" @click="modelValue = ''">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -159,8 +162,8 @@ defineExpose({ uploading })
     top: $space-2;
     right: $space-2;
     display: flex;
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
     align-items: center;
     justify-content: center;
     border: 0;
