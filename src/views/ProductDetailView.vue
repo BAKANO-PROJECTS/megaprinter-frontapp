@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import PriceMethodNote from '@/components/pricing/PriceMethodNote.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Navbar from '@/components/Navbar.vue'
 import FooterSection from '@/components/FooterSection.vue'
 import CheckoutModal from '@/components/CheckoutModal.vue'
 import ProductMedia from '@/components/ProductMedia.vue'
-import { getCatalog, type CatalogItem } from '@/services/catalog'
+import StatePanel from '@/components/ui/StatePanel.vue'
+import ProductDetailSkeleton from '@/components/products/ProductDetailSkeleton.vue'
+import { useCatalogItems } from '@/composables/products/useCatalogItems'
 import { useCartStore } from '@/stores/cart'
 import { whatsappLink } from '@/config/brand'
 
 const route = useRoute()
 const cartStore = useCartStore()
 
-const products = ref<CatalogItem[]>([])
-const loading = ref(true)
+const { items: products, loading, error, load } = useCatalogItems('product')
 
 const product = computed(() =>
   products.value.find((item) => (item.slug || item._id) === route.params.slug),
@@ -37,23 +38,18 @@ const buyNow = () => {
     image: product.value.imageUrl,
   })
 }
-
-onMounted(async () => {
-  try {
-    products.value = await getCatalog('product')
-  } finally {
-    loading.value = false
-  }
-})
 </script>
 
 <template>
   <div class="product-page">
     <Navbar />
 
-    <main v-if="loading" id="contenido" class="state-panel">
-      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-      <p>Cargando producto…</p>
+    <main v-if="loading" id="contenido" class="product-layout" aria-busy="true">
+      <ProductDetailSkeleton />
+    </main>
+
+    <main v-else-if="error" id="contenido" class="state-main">
+      <StatePanel kind="error" title="No pudimos cargar el producto" :message="error" @retry="load" />
     </main>
 
     <main v-else-if="product" id="contenido" class="product-layout">
@@ -109,11 +105,14 @@ onMounted(async () => {
       </section>
     </main>
 
-    <main v-else id="contenido" class="state-panel">
-      <i class="fa-solid fa-box-open" aria-hidden="true"></i>
-      <h1>Producto no encontrado</h1>
-      <p>El equipo que buscas ya no está publicado o cambió de dirección.</p>
-      <router-link to="/products">Ir al catálogo</router-link>
+    <main v-else id="contenido" class="state-main">
+      <StatePanel
+        icon="fa-solid fa-box-open"
+        title="Producto no encontrado"
+        message="El equipo que buscas ya no está publicado o cambió de dirección."
+      >
+        <router-link to="/products" class="state-link">Ir al catálogo</router-link>
+      </StatePanel>
     </main>
 
     <FooterSection />
