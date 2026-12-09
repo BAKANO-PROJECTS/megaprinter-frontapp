@@ -10,9 +10,10 @@ withDefaults(
     message?: string
     icon?: string
     actionLabel?: string
+    actionIcon?: string
     tone?: 'light' | 'dark'
   }>(),
-  { kind: 'empty', title: '', message: '', icon: '', actionLabel: '', tone: 'light' },
+  { kind: 'empty', title: '', message: '', icon: '', actionLabel: '', actionIcon: '', tone: 'light' },
 )
 const emit = defineEmits<{ retry: [] }>()
 </script>
@@ -29,7 +30,7 @@ const emit = defineEmits<{ retry: [] }>()
       class="state-panel__action"
       @click="emit('retry')"
     >
-      <i :class="kind === 'error' ? 'fa-solid fa-rotate-right' : 'fa-solid fa-filter-circle-xmark'" aria-hidden="true"></i>
+      <i :class="actionIcon || (kind === 'error' ? 'fa-solid fa-rotate-right' : 'fa-solid fa-filter-circle-xmark')" aria-hidden="true"></i>
       {{ actionLabel || 'Reintentar' }}
     </button>
   </div>
