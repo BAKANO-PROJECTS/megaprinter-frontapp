@@ -59,11 +59,19 @@ const remove = (index: number) => specs.value.splice(index, 1)
     min-width: 0;
     flex: 1;
     padding: $space-2 $space-3;
-    font-size: $text-caption;
+    // 16px en móvil: con menos, iOS hace zoom al enfocar.
+    font-size: 1rem;
+
+    @include from($bp-md) {
+      font-size: $text-caption;
+    }
   }
 
   button {
     @include button-ghost($danger-500);
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
     padding-inline: $space-2;
   }
 }
@@ -71,6 +79,7 @@ const remove = (index: number) => specs.value.splice(index, 1)
 .add-spec {
   @include button-ghost($brand-600);
   align-self: flex-start;
+  min-height: 44px;
   padding-inline: 0;
 }
 </style>
