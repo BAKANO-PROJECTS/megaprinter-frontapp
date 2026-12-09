@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import TicketTag from '@/components/admin/tickets/TicketTag.vue'
 import type { TypeFilter } from '@/composables/useTicketFilters'
 
 /** Barra de filtros del tablero: búsqueda, tipo, equipo, etiqueta y cómo va lo filtrado. */
-defineProps<{
+const props = defineProps<{
   deviceOptions: Array<{ value: string; label: string; count: number }>
   tagOptions: Array<{ value: string; count: number }>
   breakdown: Array<{ value: string; label: string; icon: string; count: number }>
@@ -24,6 +24,15 @@ const tagFilter = defineModel<string>('tagFilter', { required: true })
 
 // Al cambiar tipo o equipo, la etiqueta elegida puede ya no existir ahí.
 watch([typeFilter, deviceFilter], () => (tagFilter.value = ''))
+
+// Las 12 etiquetas con más tickets; el resto (casi siempre de 1) a un clic.
+const TOP_TAGS = 12
+const allTags = ref(false)
+const shownTags = computed(() => {
+  const list = allTags.value ? props.tagOptions : props.tagOptions.slice(0, TOP_TAGS)
+  const picked = props.tagOptions.find((tag) => tag.value === tagFilter.value)
+  return picked && !list.includes(picked) ? [...list, picked] : list
+})
 
 const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
   { value: 'todos', label: 'Todo' },
@@ -72,7 +81,7 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
 
     <div class="row tag-row" role="group" aria-label="Etiqueta">
       <button
-        v-for="tag in tagOptions"
+        v-for="tag in shownTags"
         :key="tag.value"
         type="button"
         class="tag-button"
@@ -81,6 +90,9 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
         @click="tagFilter = tagFilter === tag.value ? '' : tag.value"
       >
         <TicketTag :tag-key="tag.value" :label="tag.value" :count="tag.count" />
+      </button>
+      <button v-if="tagOptions.length > TOP_TAGS" type="button" class="more" @click="allTags = !allTags">
+        {{ allTags ? 'Ver menos' : `Ver todas (${tagOptions.length})` }}
       </button>
     </div>
 
@@ -116,7 +128,7 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
   flex-wrap: wrap;
   gap: $space-2;
 
-  button {
+  button:not(.tag-button) {
     @include admin-pill;
   }
 }
@@ -168,6 +180,7 @@ const TYPES: Array<{ value: TypeFilter; label: string; icon?: string }> = [
   }
 }
 
+.more,
 .clear {
   border: 0;
   background: none;
