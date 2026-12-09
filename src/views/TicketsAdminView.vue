@@ -10,6 +10,9 @@ import { useAdminEntrance } from '@/composables/useAdminEntrance'
 import { useTicketsBoard } from '@/composables/useTicketsBoard'
 import { useTicketFilters } from '@/composables/useTicketFilters'
 import TicketFilters from '@/components/admin/tickets/TicketFilters.vue'
+import TicketBoardSkeleton from '@/components/admin/tickets/TicketBoardSkeleton.vue'
+import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
+import StatePanel from '@/components/ui/StatePanel.vue'
 
 /**
  * Tickets de servicio técnico y suministros que crea Mila por WhatsApp, en un
@@ -19,7 +22,7 @@ import TicketFilters from '@/components/admin/tickets/TicketFilters.vue'
 useAdminEntrance()
 const route = useRoute()
 const auth = useAuthStore()
-const { tickets, loading, notice, draggingId, dropTarget, justMoved, flash, replace, load, startDrag, endDrag, dropOn } = useTicketsBoard()
+const { tickets, loading, error, notice, draggingId, dropTarget, justMoved, flash, replace, load, startDrag, endDrag, dropOn } = useTicketsBoard()
 
 const showClosed = ref(false)
 const selectedId = ref<string | null>(null)
@@ -55,6 +58,9 @@ const kpis = computed(() => {
     { label: 'Llegaron hoy', value: tickets.value.filter((ticket) => new Date(ticket.createdAt).toDateString() === today).length },
   ]
 })
+// Primera carga sin datos: esqueletos; un refresco con datos ya visibles solo gira el botón.
+const firstLoad = computed(() => loading.value && !tickets.value.length)
+const filteredOut = computed(() => active.value && shown.value === 0 && tickets.value.length > 0)
 const mineCount = computed(() => openTickets.value.filter(isMine).length)
 const closedCount = computed(() => tickets.value.length - openTickets.value.length)
 
@@ -92,7 +98,11 @@ onMounted(async () => {
     </Transition>
 
     <section class="kpis" data-admin-reveal aria-label="Resumen de tickets">
-      <div v-for="kpi in kpis" :key="kpi.label" class="kpi" :class="{ warn: kpi.warn }"><strong>{{ kpi.value }}</strong><span>{{ kpi.label }}</span></div>
+      <div v-for="kpi in kpis" :key="kpi.label" class="kpi" :class="{ warn: kpi.warn }">
+        <BaseSkeleton v-if="firstLoad" width="44px" height="31px" radius="6px" />
+        <strong v-else>{{ kpi.value }}</strong>
+        <span>{{ kpi.label }}</span>
+      </div>
     </section>
 
     <TicketFilters
@@ -112,7 +122,16 @@ onMounted(async () => {
       @clear="clear"
     />
 
-    <p v-if="loading && !tickets.length" class="state" data-admin-reveal><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Cargando tickets…</p>
+    <TicketBoardSkeleton v-if="firstLoad" :columns="columns" />
+    <StatePanel v-else-if="error && !tickets.length" kind="error" title="No pudimos cargar los tickets" :message="error" @retry="load()" />
+    <StatePanel
+      v-else-if="filteredOut"
+      title="Ningún ticket coincide con esos filtros"
+      message="Prueba con otras palabras, otra etiqueta u otro equipo."
+      icon="fa-solid fa-magnifying-glass"
+      action-label="Limpiar filtros"
+      @retry="clear"
+    />
     <section v-else class="board" data-admin-reveal aria-label="Tablero de tickets">
       <TicketColumn
         v-for="column in columns"
@@ -203,13 +222,6 @@ onMounted(async () => {
       color: $yellow-deep;
     }
   }
-}
-
-.state {
-  padding: $space-10;
-  color: $text-muted;
-  font-size: $admin-text-md;
-  text-align: center;
 }
 
 // Tablero: columnas de izquierda a derecha; en el celular se desliza de lado.
