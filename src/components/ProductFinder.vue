@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getCatalog, type CatalogItem } from '@/services/catalog'
-import ProductMedia from '@/components/ProductMedia.vue'
+import type { CatalogItem } from '@/services/catalog'
+import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
+import StatePanel from '@/components/ui/StatePanel.vue'
+import FinderResultCard from '@/components/home/FinderResultCard.vue'
+import FinderResultSkeleton from '@/components/home/FinderResultSkeleton.vue'
+import { useCatalogItems } from '@/composables/products/useCatalogItems'
 import { categoriesFrom, categoryIcon } from '@/config/categories'
 
 const router = useRouter()
 const query = ref('')
-const products = ref<CatalogItem[]>([])
-const loading = ref(true)
+const { items: products, loading, error, load } = useCatalogItems('product')
 
 // Accesos directos a las categorías que tienen productos publicados, en el
 // mismo orden que la tienda. Antes solo existían Laptops y Monitores.
@@ -33,14 +36,6 @@ const searchCatalog = () =>
   router.push({ path: '/products', query: query.value.trim() ? { q: query.value.trim() } : {} })
 
 const openCategory = (category: string) => router.push({ path: '/products', query: { category } })
-
-onMounted(async () => {
-  try {
-    products.value = await getCatalog('product')
-  } finally {
-    loading.value = false
-  }
-})
 </script>
 
 <template>
@@ -70,34 +65,43 @@ onMounted(async () => {
 
       <div class="quick-links">
         <span class="quick-label">Ir directo a</span>
-        <button
-          v-for="category in categories"
-          :key="category.slug"
-          type="button"
-          @click="openCategory(category.slug)"
-        >
-          <i :class="category.icon" aria-hidden="true"></i>{{ category.name }}
-        </button>
+        <template v-if="loading">
+          <BaseSkeleton v-for="n in 4" :key="n" width="112px" height="36px" radius="999px" />
+        </template>
+        <template v-else>
+          <button
+            v-for="category in categories"
+            :key="category.slug"
+            type="button"
+            @click="openCategory(category.slug)"
+          >
+            <i :class="category.icon" aria-hidden="true"></i>{{ category.name }}
+          </button>
+        </template>
       </div>
 
-      <div class="results" aria-live="polite">
-        <p v-if="loading" class="results-state">Cargando equipos…</p>
+      <div class="results" aria-live="polite" :aria-busy="loading">
+        <div v-if="loading" class="result-grid">
+          <FinderResultSkeleton v-for="n in 4" :key="n" />
+        </div>
+
+        <StatePanel
+          v-else-if="error"
+          kind="error"
+          title="No pudimos cargar los equipos"
+          :message="error"
+          @retry="load"
+        />
+
+        <StatePanel
+          v-else-if="!featured.length"
+          icon="fa-solid fa-box-open"
+          title="No encontramos productos"
+          message="Aún no hay equipos publicados. Escríbenos y te ayudamos a conseguirlo."
+        />
 
         <div v-else class="result-grid">
-          <router-link
-            v-for="product in featured"
-            :key="product._id"
-            :to="`/productos/${product.slug || product._id}`"
-            class="result-card"
-          >
-            <div class="result-media"><ProductMedia :product="product" /></div>
-            <div class="result-copy">
-              <span class="result-cat">{{ product.category.name }}</span>
-              <strong>{{ product.name }}</strong>
-              <span class="result-price">${{ product.price.toFixed(0) }}</span>
-            </div>
-            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-          </router-link>
+          <FinderResultCard v-for="product in featured" :key="product._id" :product="product" />
         </div>
 
         <router-link to="/products" class="see-all">
@@ -161,7 +165,8 @@ onMounted(async () => {
     background: transparent;
     color: $text-strong;
     font-family: $font-sans;
-    font-size: $text-body-md;
+    // 16 px en móvil para que iOS no haga zoom al enfocar.
+    font-size: 1rem;
     outline: none;
 
     &::placeholder {
@@ -200,78 +205,10 @@ onMounted(async () => {
   @include stack($space-4);
 }
 
-.results-state {
-  @include mono-data($text-muted, $text-caption);
-  padding-block: $space-8;
-}
-
 .result-grid {
   display: flex;
   flex-wrap: wrap;
   gap: $space-3;
-}
-
-.result-card {
-  display: flex;
-  flex: 1 1 260px;
-  align-items: center;
-  gap: $space-4;
-  padding: $space-3;
-  border: 1px solid $border-subtle;
-  border-radius: $radius-md;
-  background: $surface-card;
-  transition: border-color $duration-base $ease-out, transform $duration-base $ease-out;
-  @include focus-ring;
-
-  &:hover {
-    border-color: $cyan;
-    transform: translateY(-2px);
-
-    > i {
-      transform: translateX(3px);
-      color: $cyan;
-    }
-  }
-
-  > i {
-    flex: none;
-    color: $key-300;
-    font-size: $text-caption;
-    transition: transform $duration-base $ease-out, color $duration-base $ease-out;
-  }
-}
-
-.result-media {
-  width: 72px;
-  height: 60px;
-  flex: none;
-  overflow: hidden;
-  border-radius: $radius-xs;
-}
-
-.result-copy {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-
-  strong {
-    @include truncate;
-    color: $text-strong;
-    font-size: $text-body-sm;
-    font-weight: $weight-semibold;
-  }
-}
-
-.result-cat {
-  @include mono-data($cyan-deep, $text-eyebrow);
-  text-transform: uppercase;
-  letter-spacing: $tracking-eyebrow;
-}
-
-.result-price {
-  @include price(1rem, $text-strong);
 }
 
 .see-all {
@@ -302,6 +239,10 @@ onMounted(async () => {
   .search {
     width: min(46%, 460px);
     flex: none;
+
+    input {
+      font-size: $text-body-md;
+    }
   }
 }
 </style>
