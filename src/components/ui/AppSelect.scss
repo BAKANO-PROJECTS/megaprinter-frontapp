@@ -1,0 +1,167 @@
+// Estilos de AppSelect: disparador (igual que un input) y panel de opciones.
+.app-select {
+  position: relative;
+  width: 100%;
+}
+
+.select-trigger {
+  @include input-base;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+
+  .open & {
+    border-color: $cyan;
+    box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.18);
+  }
+
+  .size-sm & {
+    min-height: 40px;
+    padding: $space-2 $space-3;
+    font-size: $admin-text-md;
+  }
+
+  .tone-dark & {
+    @include input-on-dark;
+    display: flex;
+  }
+}
+
+.lead-icon {
+  flex: none;
+  color: $brand-500;
+  font-size: $admin-text-sm;
+}
+
+.value {
+  @include truncate;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: $space-2;
+
+  &.placeholder {
+    color: $text-muted;
+  }
+
+  i {
+    color: $brand-600;
+    font-size: $admin-text-sm;
+  }
+}
+
+.chevron {
+  flex: none;
+  color: $text-muted;
+  font-size: 0.7rem;
+  transition: transform $duration-base $ease-out;
+
+  .open & {
+    transform: rotate(180deg);
+  }
+}
+
+.select-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.select-search {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 $space-3;
+  border-bottom: 1px solid $border-subtle;
+  color: $text-muted;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: $space-3 0;
+    border: 0;
+    background: transparent;
+    color: $text-strong;
+    font-family: $font-sans;
+    font-size: 1rem;
+    outline: none;
+  }
+}
+
+.select-list {
+  max-height: 300px;
+  padding: $space-1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  list-style: none;
+
+  @include until($bp-md) {
+    flex: 1;
+    max-height: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    min-height: 44px;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    color: $text-strong;
+    font-size: $admin-text-md;
+    cursor: pointer;
+
+    > i:first-child {
+      width: 16px;
+      color: $brand-600;
+      font-size: $admin-text-sm;
+      text-align: center;
+    }
+
+    > span {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+
+      strong {
+        font-weight: $weight-medium;
+      }
+
+      small {
+        color: $text-muted;
+        font-size: $admin-text-xs;
+      }
+    }
+
+    .check {
+      color: $cyan-deep;
+      font-size: $admin-text-xs;
+    }
+
+    &.highlighted {
+      background: $brand-100;
+    }
+
+    &.selected strong {
+      color: $cyan-dark;
+      font-weight: $weight-semibold;
+    }
+
+    &.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &.empty {
+      justify-content: center;
+      color: $text-muted;
+      cursor: default;
+    }
+  }
+}
