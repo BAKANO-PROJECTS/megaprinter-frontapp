@@ -53,6 +53,13 @@ const routes: Array<RouteRecordRaw> = [
     meta: { title: 'Seguimiento de pedido' },
   },
   {
+    // Postulaciones: asesor de ventas y atención al cliente.
+    path: '/trabaja-con-nosotros',
+    name: 'Careers',
+    component: () => import('../views/CareersView.vue'),
+    meta: { title: 'Trabaja con nosotros' },
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('../views/LoginView.vue'),
