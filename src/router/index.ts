@@ -132,6 +132,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: 'Usuarios internos' },
       },
       {
+        path: 'postulantes',
+        name: 'AdminApplicants',
+        component: () => import('../views/ApplicantsAdminView.vue'),
+        meta: { title: 'Postulantes' },
+      },
+      {
         path: 'tecnicos',
         name: 'AdminTechnicians',
         component: () => import('../views/TechniciansAdminView.vue'),

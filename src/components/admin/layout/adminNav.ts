@@ -18,6 +18,7 @@ export const ADMIN_SECTIONS: Array<{ label: string; links: AdminNavLink[] }> = [
       { to: '/admin/bot', name: 'AdminBot', label: 'Bot WhatsApp', hint: 'Conversaciones en vivo', icon: 'fa-brands fa-whatsapp' },
       { to: '/admin/atencion', name: 'AdminAttention', label: 'Atención', hint: 'Reporte diario', icon: 'fa-solid fa-headset' },
       { to: '/admin/tickets', name: 'AdminTickets', label: 'Servicio técnico', hint: 'Tickets y suministros', icon: 'fa-solid fa-screwdriver-wrench', tecnico: true },
+      { to: '/admin/postulantes', name: 'AdminApplicants', label: 'Postulantes', hint: 'Hojas de vida recibidas', icon: 'fa-solid fa-id-card' },
       { to: '/admin/catalog', name: 'CatalogAdmin', label: 'Catálogo', hint: 'Productos y categorías', icon: 'fa-solid fa-boxes-stacked' },
     ],
   },
